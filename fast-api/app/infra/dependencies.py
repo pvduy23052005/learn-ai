@@ -5,5 +5,4 @@ _db = InMemoryDatabase()
 
 
 def get_create_product_use_case() -> CreateProductUseCase:
-  """Inject repository implementation into CreateProductUseCase."""
   return CreateProductUseCase(product_repo=InMemoryProductRepository(db=_db))

@@ -3,10 +3,9 @@ import time
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 
-from app.domain.exceptions import AppError
 from app.infra.config import settings
+from app.presentation.exception_handlers import register_exception_handlers
 from app.presentation.rest.product_rest import router as product_router
 
 logging.basicConfig(
@@ -33,7 +32,6 @@ async def log_requests(request: Request, call_next):
   return response
 
 
-# Register CORSMiddleware last so it wraps all responses including errors
 app.add_middleware(
   CORSMiddleware,
   allow_origins=["*"],
@@ -43,19 +41,7 @@ app.add_middleware(
 )
 
 
-@app.exception_handler(AppError)
-async def app_error_handler(request: Request, exc: AppError):
-  return JSONResponse(
-    status_code=exc.status_code,
-    content={
-      "success": False,
-      "error": exc.__class__.__name__,
-      "message": exc.message,
-      "path": request.url.path,
-    },
-  )
-
-
+register_exception_handlers(app)
 app.include_router(product_router)
 
 
