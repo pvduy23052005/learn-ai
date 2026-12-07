@@ -6,7 +6,6 @@ from app.presentation.product_schema import CreateProductRequest, ProductRespons
 
 router = APIRouter(prefix="/products", tags=["Products"])
 
-
 @router.post("", response_model=ProductResponse, status_code=201)
 def create_product(
   body: CreateProductRequest,

@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.infra.config import settings
 from app.presentation.exception_handlers import register_exception_handlers
+from app.presentation.rest.document_rest import router as document_router
 from app.presentation.rest.product_rest import router as product_router
 
 logging.basicConfig(
@@ -43,6 +44,7 @@ app.add_middleware(
 
 register_exception_handlers(app)
 app.include_router(product_router)
+app.include_router(document_router)
 
 
 @app.get("/health", tags=["Health"])
