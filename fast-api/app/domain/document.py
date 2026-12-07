@@ -11,6 +11,12 @@ class Document:
   content: str
 
 
+class AbstractFileExtractor(ABC):
+  @abstractmethod
+  def extract(self, filename: str, raw_bytes: bytes) -> str:
+    pass
+
+
 class AbstractDocumentRepository(ABC):
   @abstractmethod
   def get_by_filename(self, filename: str) -> Document | None:
