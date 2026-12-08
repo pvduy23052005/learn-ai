@@ -45,14 +45,18 @@ class InMemoryDocumentRepository(AbstractDocumentRepository):
     return None
 
   def save(self, document: Document) -> Document:
+    doc_id = self.db.next_document_id
+    for chunk in document.chunks:
+      chunk.metadata.doc_id = doc_id
+
     created = Document(
-      id=self.db.next_document_id,
+      id=doc_id,
       filename=document.filename,
       content_type=document.content_type,
       size=document.size,
       content=document.content,
+      chunks=document.chunks,
     )
-    assert created.id is not None
-    self.db.documents[created.id] = created
+    self.db.documents[doc_id] = created
     self.db.next_document_id += 1
     return created

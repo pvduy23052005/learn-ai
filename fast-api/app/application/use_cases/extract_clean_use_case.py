@@ -2,8 +2,12 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-from app.domain.document import AbstractFileExtractor
+from app.application.abstractions.document_abstractions import (
+  AbstractFileExtractor,
+)
 from app.domain.exceptions import BadRequestError
+
+_NEXT_BLOCK_PATTERN = re.compile(r"^(?:#|●|○|[\-\*]|\||\d+\.)")
 
 
 @dataclass(frozen=True)
@@ -29,6 +33,7 @@ class ExtractAndCleanUseCase:
     filename = file_input.filename.strip()
     if not filename:
       raise BadRequestError("Tên file không hợp lệ")
+
     if not file_input.raw_bytes:
       raise BadRequestError("File không được để trống")
 
@@ -53,6 +58,32 @@ class ExtractAndCleanUseCase:
     normalized = unicodedata.normalize("NFC", text)
     normalized = normalized.replace("\r\n", "\n").replace("\r", "\n")
     normalized = re.sub(r"-\n(?=[a-zA-ZÀ-ỹ])", "", normalized)
-    lines = [line.rstrip() for line in normalized.split("\n")]
-    joined = "\n".join(lines)
-    return re.sub(r"\n{3,}", "\n\n", joined).strip()
+    normalized = re.sub(r"[^\S\n]+", " ", normalized)
+    normalized = re.sub(r" +\n", "\n", normalized)
+    normalized = re.sub(r"\n +", "\n", normalized)
+    normalized = re.sub(r"\n{3,}", "\n\n", normalized)
+    joined = self._join_soft_line_breaks(normalized)
+    return re.sub(r" {2,}", " ", joined).strip()
+
+  def _join_soft_line_breaks(self, text: str) -> str:
+    lines = text.split("\n")
+    result: list[str] = []
+
+    for line in lines:
+      stripped = line.strip()
+      if not stripped:
+        result.append("")
+        continue
+
+      if (
+        result
+        and result[-1]
+        and not result[-1].startswith(("#", "|"))
+        and not result[-1].endswith((".", "?", "!", ":"))
+        and not _NEXT_BLOCK_PATTERN.match(stripped)
+      ):
+        result[-1] = f"{result[-1]} {stripped}"
+      else:
+        result.append(stripped)
+
+    return "\n".join(result)

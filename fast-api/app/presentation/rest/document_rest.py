@@ -2,12 +2,16 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, UploadFile
 
-from app.application.extract_clean_use_case import (
+from app.application.use_cases.chunk_document_use_case import (
+  ChunkDocumentUseCase,
+)
+from app.application.use_cases.extract_clean_use_case import (
   ExtractAndCleanUseCase,
   UploadedFileInput,
 )
-from app.application.save_document_use_case import SaveDocumentUseCase
+from app.application.use_cases.save_document_use_case import SaveDocumentUseCase
 from app.infra.dependencies import (
+  get_chunk_document_use_case,
   get_extract_and_clean_use_case,
   get_save_document_use_case,
 )
@@ -22,6 +26,9 @@ async def upload_document(
   extract_uc: Annotated[
     ExtractAndCleanUseCase, Depends(get_extract_and_clean_use_case)
   ],
+  chunk_uc: Annotated[
+    ChunkDocumentUseCase, Depends(get_chunk_document_use_case)
+  ],
   save_uc: Annotated[
     SaveDocumentUseCase, Depends(get_save_document_use_case)
   ],
@@ -31,8 +38,6 @@ async def upload_document(
     content_type=file.content_type,
     raw_bytes=await file.read(),
   )
-  print(file_input.filename)
   extracted = extract_uc.execute(file_input)
-
-  print(extracted)
-  return save_uc.execute(extracted)
+  chunks = chunk_uc.execute(extracted)
+  return save_uc.execute(extracted, chunks)

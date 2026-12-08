@@ -1,6 +1,9 @@
 from fastapi import APIRouter, Depends
 
-from app.application.product_use_cases import CreateProductInput, CreateProductUseCase
+from app.application.use_cases.product_use_cases import (
+  CreateProductInput,
+  CreateProductUseCase,
+)
 from app.infra.dependencies import get_create_product_use_case
 from app.presentation.product_schema import CreateProductRequest, ProductResponse
 
