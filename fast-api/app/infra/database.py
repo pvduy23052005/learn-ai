@@ -44,8 +44,19 @@ class InMemoryDocumentRepository(AbstractDocumentRepository):
         return document
     return None
 
+  def get_chunk_hashes(self, filename: str) -> set[str]:
+    existing = self.get_by_filename(filename)
+    if not existing:
+      return set()
+    return {chunk.content_hash for chunk in existing.chunks}
+
   def save(self, document: Document) -> Document:
-    doc_id = self.db.next_document_id
+    doc_id = (
+      document.id if document.id is not None else self.db.next_document_id
+    )
+    if document.id is None:
+      self.db.next_document_id += 1
+
     for chunk in document.chunks:
       chunk.metadata.doc_id = doc_id
 
@@ -54,9 +65,9 @@ class InMemoryDocumentRepository(AbstractDocumentRepository):
       filename=document.filename,
       content_type=document.content_type,
       size=document.size,
+      version=document.version,
       content=document.content,
       chunks=document.chunks,
     )
     self.db.documents[doc_id] = created
-    self.db.next_document_id += 1
     return created

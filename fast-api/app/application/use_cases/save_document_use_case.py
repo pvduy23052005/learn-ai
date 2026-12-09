@@ -6,7 +6,6 @@ from app.domain.document import (
   Document,
   DocumentChunk,
 )
-from app.domain.exceptions import BadRequestError
 
 
 class SaveDocumentUseCase:
@@ -18,14 +17,16 @@ class SaveDocumentUseCase:
     extracted: ExtractedDocumentOutput,
     chunks: list[DocumentChunk],
   ) -> Document:
-    if self.document_repo.get_by_filename(extracted.filename):
-      raise BadRequestError(f"File '{extracted.filename}' đã tồn tại")
+    existing = self.document_repo.get_by_filename(extracted.filename)
+    next_version = existing.version + 1 if existing else 1
+    doc_id = existing.id if existing else None
 
     document = Document(
-      id=None,
+      id=doc_id,
       filename=extracted.filename,
       content_type=extracted.content_type,
       size=extracted.size,
+      version=next_version,
       content=extracted.content,
       chunks=chunks,
     )

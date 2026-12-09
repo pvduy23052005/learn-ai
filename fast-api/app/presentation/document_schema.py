@@ -26,5 +26,8 @@ class DocumentResponse(BaseModel):
   filename: str
   content_type: str | None
   size: int
+  version: int
   total_chunks: int
+  new_chunks_count: int
+  skipped_chunks_count: int
   chunks: list[DocumentChunkResponse]

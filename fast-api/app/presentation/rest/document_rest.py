@@ -39,5 +39,19 @@ async def upload_document(
     raw_bytes=await file.read(),
   )
   extracted = extract_uc.execute(file_input)
-  chunks = chunk_uc.execute(extracted)
-  return save_uc.execute(extracted, chunks)
+
+  chunk_result = chunk_uc.execute(extracted)
+  
+  document = save_uc.execute(extracted, chunk_result.all_chunks)
+
+  return {
+    "id": document.id,
+    "filename": document.filename,
+    "content_type": document.content_type,
+    "size": document.size,
+    "version": document.version,
+    "total_chunks": chunk_result.total_chunks,
+    "new_chunks_count": len(chunk_result.new_chunks),
+    "skipped_chunks_count": len(chunk_result.skipped_chunks),
+    "chunks": document.chunks,
+  }

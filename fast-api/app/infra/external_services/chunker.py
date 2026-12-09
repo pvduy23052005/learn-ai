@@ -5,7 +5,7 @@ from langchain_text_splitters import (
   RecursiveCharacterTextSplitter,
 )
 
-from app.application.abstractions.document_abstractions import (
+from app.application.abstractions.text_chunker import (
   AbstractTextChunker,
   TextSplitPiece,
 )

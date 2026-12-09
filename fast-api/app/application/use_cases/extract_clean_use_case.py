@@ -2,7 +2,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-from app.application.abstractions.document_abstractions import (
+from app.application.abstractions.file_extractor import (
   AbstractFileExtractor,
 )
 from app.domain.exceptions import BadRequestError

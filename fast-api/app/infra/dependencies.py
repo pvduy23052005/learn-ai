@@ -6,13 +6,13 @@ from app.application.use_cases.extract_clean_use_case import (
 )
 from app.application.use_cases.product_use_cases import CreateProductUseCase
 from app.application.use_cases.save_document_use_case import SaveDocumentUseCase
-from app.infra.chunker import LangChainTextChunker
 from app.infra.database import (
   InMemoryDatabase,
   InMemoryDocumentRepository,
   InMemoryProductRepository,
 )
-from app.infra.extractor import MarkItDownExtractor
+from app.infra.external_services.chunker import LangChainTextChunker
+from app.infra.external_services.extractor import MarkItDownExtractor
 
 _db = InMemoryDatabase()
 
@@ -26,8 +26,10 @@ def get_extract_and_clean_use_case() -> ExtractAndCleanUseCase:
 
 
 def get_chunk_document_use_case() -> ChunkDocumentUseCase:
-  return ChunkDocumentUseCase(chunker=LangChainTextChunker())
-
+  return ChunkDocumentUseCase(
+    chunker=LangChainTextChunker(),
+    document_repo=InMemoryDocumentRepository(db=_db),
+  )
 
 def get_save_document_use_case() -> SaveDocumentUseCase:
   return SaveDocumentUseCase(document_repo=InMemoryDocumentRepository(db=_db))

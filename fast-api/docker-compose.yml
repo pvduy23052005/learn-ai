@@ -2,7 +2,9 @@ services:
   qdrant:
     image: qdrant/qdrant:latest
     container_name: fastapi_qdrant
-    restart: unless-sto pped
+    restart: unless-stopped
+    environment:
+      - QDRANT__SERVICE__API_KEY=${QDRANT_API_KEY}
     ports:
       - "6333:6333"
       - "6334:6334"
