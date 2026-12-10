@@ -1,35 +1,73 @@
+from collections.abc import Iterator
+from typing import Annotated
+
+from fastapi import Depends
+from qdrant_client import QdrantClient
+from sqlalchemy import Engine
+from sqlalchemy.orm import Session, sessionmaker
+
 from app.application.use_cases.chunk_document_use_case import (
   ChunkDocumentUseCase,
 )
 from app.application.use_cases.extract_clean_use_case import (
   ExtractAndCleanUseCase,
 )
-from app.application.use_cases.product_use_cases import CreateProductUseCase
 from app.application.use_cases.save_document_use_case import SaveDocumentUseCase
-from app.infra.database import (
-  InMemoryDatabase,
-  InMemoryDocumentRepository,
-  InMemoryProductRepository,
+from app.infra.configs.postgres import (
+  create_postgres_engine,
+  create_session_factory,
 )
+from app.infra.configs.qdrant import create_qdrant_client
+from app.infra.database.postgres_document_repository import PostgresDocumentRepository
 from app.infra.external_services.chunker import LangChainTextChunker
 from app.infra.external_services.extractor import MarkItDownExtractor
 
-_db = InMemoryDatabase()
+_qdrant_client: QdrantClient | None = None
+_postgres_engine: Engine | None = None
+_session_factory: sessionmaker[Session] | None = None
 
 
-def get_create_product_use_case() -> CreateProductUseCase:
-  return CreateProductUseCase(product_repo=InMemoryProductRepository(db=_db))
+def get_qdrant_client() -> QdrantClient:
+  global _qdrant_client
+  if _qdrant_client is None:
+    _qdrant_client = create_qdrant_client()
+  return _qdrant_client
+
+
+def get_postgres_engine() -> Engine:
+  global _postgres_engine
+  if _postgres_engine is None:
+    _postgres_engine = create_postgres_engine()
+  return _postgres_engine
+
+
+def get_db_session() -> Iterator[Session]:
+  global _session_factory
+  if _session_factory is None:
+    _session_factory = create_session_factory(get_postgres_engine())
+  session = _session_factory()
+  try:
+    yield session
+  finally:
+    session.close()
 
 
 def get_extract_and_clean_use_case() -> ExtractAndCleanUseCase:
   return ExtractAndCleanUseCase(file_extractor=MarkItDownExtractor())
 
 
-def get_chunk_document_use_case() -> ChunkDocumentUseCase:
+def get_chunk_document_use_case(
+  session: Annotated[Session, Depends(get_db_session)],
+) -> ChunkDocumentUseCase:
   return ChunkDocumentUseCase(
     chunker=LangChainTextChunker(),
-    document_repo=InMemoryDocumentRepository(db=_db),
+    document_repo=PostgresDocumentRepository(session=session),
   )
 
-def get_save_document_use_case() -> SaveDocumentUseCase:
-  return SaveDocumentUseCase(document_repo=InMemoryDocumentRepository(db=_db))
+
+def get_save_document_use_case(
+  session: Annotated[Session, Depends(get_db_session)],
+) -> SaveDocumentUseCase:
+  return SaveDocumentUseCase(
+    document_repo=PostgresDocumentRepository(session=session),
+  )

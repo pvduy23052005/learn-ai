@@ -1,8 +1,10 @@
+from app.application.abstractions.document_repository import (
+  AbstractDocumentRepository,
+)
 from app.application.use_cases.extract_clean_use_case import (
   ExtractedDocumentOutput,
 )
 from app.domain.document import (
-  AbstractDocumentRepository,
   Document,
   DocumentChunk,
 )

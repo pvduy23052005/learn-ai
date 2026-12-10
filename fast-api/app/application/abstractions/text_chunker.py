@@ -7,7 +7,6 @@ class TextSplitPiece:
   content: str
   header: str = ""
 
-
 class AbstractTextChunker(ABC):
   @abstractmethod
   def split(self, content: str) -> list[TextSplitPiece]:

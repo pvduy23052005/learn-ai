@@ -1,13 +1,24 @@
 import logging
 import time
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from qdrant_client.http.exceptions import (
+  ResponseHandlingException,
+  UnexpectedResponse,
+)
+from sqlalchemy.exc import SQLAlchemyError
 
-from app.infra.config import settings
+from app.infra.configs.postgres import (
+  check_postgres_connection,
+  init_postgres_tables,
+)
+from app.infra.configs.qdrant import check_qdrant_connection
+from app.infra.configs.settings import settings
+from app.infra.dependencies import get_postgres_engine, get_qdrant_client
 from app.presentation.exception_handlers import register_exception_handlers
 from app.presentation.rest.document_rest import router as document_router
-from app.presentation.rest.product_rest import router as product_router
 
 logging.basicConfig(
   level=logging.INFO,
@@ -15,7 +26,40 @@ logging.basicConfig(
 )
 logger = logging.getLogger("app.http")
 
-app = FastAPI(title=settings.app_name, debug=settings.debug)
+
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+  qdrant_client = get_qdrant_client()
+  postgres_engine = get_postgres_engine()
+  try:
+    check_qdrant_connection(qdrant_client)
+    logger.info(
+      "Qdrant connected: %s (collection=%s)",
+      settings.qdrant_url,
+      settings.qdrant_collection,
+    )
+  except (UnexpectedResponse, ResponseHandlingException, OSError) as error:
+    logger.error(
+      "Qdrant connection failed (%s): %s",
+      settings.qdrant_url,
+      error,
+    )
+  try:
+    check_postgres_connection(postgres_engine)
+    init_postgres_tables(postgres_engine)
+    logger.info("Postgres connected")
+  except (SQLAlchemyError, OSError) as error:
+    logger.error("Postgres connection failed: %s", error)
+  yield
+  qdrant_client.close()
+  postgres_engine.dispose()
+
+
+app = FastAPI(
+  title=settings.app_name,
+  debug=settings.debug,
+  lifespan=lifespan,
+)
 
 
 @app.middleware("http")
@@ -43,7 +87,6 @@ app.add_middleware(
 
 
 register_exception_handlers(app)
-app.include_router(product_router)
 app.include_router(document_router)
 
 

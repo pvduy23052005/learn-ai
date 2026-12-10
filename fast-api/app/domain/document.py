@@ -1,4 +1,3 @@
-from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 
@@ -42,17 +41,3 @@ class ChunkResult:
   @property
   def total_chunks(self) -> int:
     return len(self.all_chunks)
-
-
-class AbstractDocumentRepository(ABC):
-  @abstractmethod
-  def get_by_filename(self, filename: str) -> Document | None:
-    pass
-
-  @abstractmethod
-  def get_chunk_hashes(self, filename: str) -> set[str]:
-    pass
-
-  @abstractmethod
-  def save(self, document: Document) -> Document:
-    pass
