@@ -9,20 +9,27 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.application.use_cases.chunk_document_use_case import (
   ChunkDocumentUseCase,
 )
+from app.application.use_cases.embed_chunks_use_case import EmbedChunksUseCase
 from app.application.use_cases.extract_clean_use_case import (
   ExtractAndCleanUseCase,
 )
 from app.application.use_cases.save_document_use_case import SaveDocumentUseCase
+from app.application.use_cases.save_vectors_use_case import SaveVectorsUseCase
 from app.infra.configs.postgres import (
   create_postgres_engine,
   create_session_factory,
 )
 from app.infra.configs.qdrant import create_qdrant_client
+from app.infra.configs.settings import settings
 from app.infra.database.postgres_document_repository import (
   PostgresDocumentRepository,
 )
 from app.infra.external_services.chunker import LangChainTextChunker
 from app.infra.external_services.extractor import MarkItDownExtractor
+from app.infra.external_services.gemini_embedding_model import (
+  GeminiEmbeddingModel,
+)
+from app.infra.external_services.qdrant_vector_store import QdrantVectorStore
 
 _qdrant_client: QdrantClient | None = None
 _postgres_engine: Engine | None = None
@@ -72,3 +79,20 @@ def get_save_document_use_case(
   return SaveDocumentUseCase(
     document_repo=PostgresDocumentRepository(session=session),
   )
+
+
+def get_embed_chunks_use_case() -> EmbedChunksUseCase:
+  embedding_model = GeminiEmbeddingModel(
+    api_key=settings.gemini_api_key,
+    model_name=settings.gemini_embedding_model,
+    dimension=settings.gemini_embedding_dimension,
+  )
+  return EmbedChunksUseCase(embedding_model=embedding_model)
+
+
+def get_save_vectors_use_case() -> SaveVectorsUseCase:
+  vector_store = QdrantVectorStore(
+    client=get_qdrant_client(),
+    collection_name=settings.qdrant_collection,
+  )
+  return SaveVectorsUseCase(vector_store=vector_store)

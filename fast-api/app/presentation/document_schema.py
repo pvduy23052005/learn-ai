@@ -30,4 +30,7 @@ class DocumentResponse(BaseModel):
   total_chunks: int
   new_chunks_count: int
   skipped_chunks_count: int
+  embedded_chunks_count: int
+  saved_vectors_count: int
+  vector_size: int
   chunks: list[DocumentChunkResponse]

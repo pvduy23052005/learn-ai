@@ -25,5 +25,9 @@ class Settings(BaseSettings):
     "postgresql+psycopg://postgres:postgres@localhost:5432/fastapi_db"
   )
 
+  gemini_api_key: str = ""
+  gemini_embedding_model: str = "gemini-embedding-001"
+  gemini_embedding_dimension: int = 768
+
 
 settings = Settings()
