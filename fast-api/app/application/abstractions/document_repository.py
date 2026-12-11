@@ -15,3 +15,11 @@ class AbstractDocumentRepository(ABC):
   @abstractmethod
   def save(self, document: Document) -> Document:
     pass
+
+  @abstractmethod
+  def commit(self) -> None:
+    pass
+
+  @abstractmethod
+  def rollback(self) -> None:
+    pass

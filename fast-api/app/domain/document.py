@@ -30,14 +30,3 @@ class Document:
   @property
   def total_chunks(self) -> int:
     return len(self.chunks)
-
-
-@dataclass(frozen=True)
-class ChunkResult:
-  all_chunks: list[DocumentChunk]
-  new_chunks: list[DocumentChunk]
-  skipped_chunks: list[DocumentChunk]
-
-  @property
-  def total_chunks(self) -> int:
-    return len(self.all_chunks)

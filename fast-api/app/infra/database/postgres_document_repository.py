@@ -70,9 +70,15 @@ class PostgresDocumentRepository(AbstractDocumentRepository):
       )
       self.session.add(model)
 
-    self.session.commit()
+    self.session.flush()
     self.session.refresh(model)
     return self._to_domain(model)
+
+  def commit(self) -> None:
+    self.session.commit()
+
+  def rollback(self) -> None:
+    self.session.rollback()
 
   def _to_domain(self, model: DocumentModel) -> Document:
     chunks = [

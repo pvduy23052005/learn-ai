@@ -6,15 +6,13 @@ from qdrant_client import QdrantClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.application.use_cases.chunk_document_use_case import (
-  ChunkDocumentUseCase,
-)
-from app.application.use_cases.embed_chunks_use_case import EmbedChunksUseCase
+from app.application.use_cases.chunk_text_use_case import ChunkTextUseCase
 from app.application.use_cases.extract_clean_use_case import (
   ExtractAndCleanUseCase,
 )
-from app.application.use_cases.save_document_use_case import SaveDocumentUseCase
-from app.application.use_cases.save_vectors_use_case import SaveVectorsUseCase
+from app.application.use_cases.save_document_and_vectors_use_case import (
+  SaveDocumentAndVectorsUseCase,
+)
 from app.infra.configs.postgres import (
   create_postgres_engine,
   create_session_factory,
@@ -64,35 +62,24 @@ def get_extract_and_clean_use_case() -> ExtractAndCleanUseCase:
   return ExtractAndCleanUseCase(file_extractor=MarkItDownExtractor())
 
 
-def get_chunk_document_use_case(
+def get_chunk_text_use_case() -> ChunkTextUseCase:
+  return ChunkTextUseCase(chunker=LangChainTextChunker())
+
+
+def get_save_document_and_vectors_use_case(
   session: Annotated[Session, Depends(get_db_session)],
-) -> ChunkDocumentUseCase:
-  return ChunkDocumentUseCase(
-    chunker=LangChainTextChunker(),
-    document_repo=PostgresDocumentRepository(session=session),
-  )
-
-
-def get_save_document_use_case(
-  session: Annotated[Session, Depends(get_db_session)],
-) -> SaveDocumentUseCase:
-  return SaveDocumentUseCase(
-    document_repo=PostgresDocumentRepository(session=session),
-  )
-
-
-def get_embed_chunks_use_case() -> EmbedChunksUseCase:
+) -> SaveDocumentAndVectorsUseCase:
   embedding_model = GeminiEmbeddingModel(
     api_key=settings.gemini_api_key,
     model_name=settings.gemini_embedding_model,
     dimension=settings.gemini_embedding_dimension,
   )
-  return EmbedChunksUseCase(embedding_model=embedding_model)
-
-
-def get_save_vectors_use_case() -> SaveVectorsUseCase:
   vector_store = QdrantVectorStore(
     client=get_qdrant_client(),
     collection_name=settings.qdrant_collection,
   )
-  return SaveVectorsUseCase(vector_store=vector_store)
+  return SaveDocumentAndVectorsUseCase(
+    document_repository=PostgresDocumentRepository(session=session),
+    embedding_model=embedding_model,
+    vector_store=vector_store,
+  )
