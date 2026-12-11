@@ -18,7 +18,9 @@ from app.infra.configs.postgres import (
   create_session_factory,
 )
 from app.infra.configs.qdrant import create_qdrant_client
-from app.infra.database.postgres_document_repository import PostgresDocumentRepository
+from app.infra.database.postgres_document_repository import (
+  PostgresDocumentRepository,
+)
 from app.infra.external_services.chunker import LangChainTextChunker
 from app.infra.external_services.extractor import MarkItDownExtractor
 
@@ -32,7 +34,6 @@ def get_qdrant_client() -> QdrantClient:
   if _qdrant_client is None:
     _qdrant_client = create_qdrant_client()
   return _qdrant_client
-
 
 def get_postgres_engine() -> Engine:
   global _postgres_engine
