@@ -13,6 +13,9 @@ from app.application.use_cases.extract_clean_use_case import (
 from app.application.use_cases.save_document_and_vectors_use_case import (
   SaveDocumentAndVectorsUseCase,
 )
+from app.application.use_cases.search_documents_use_case import (
+  SearchDocumentsUseCase,
+)
 from app.infra.configs.postgres import (
   create_postgres_engine,
   create_session_factory,
@@ -66,20 +69,33 @@ def get_chunk_text_use_case() -> ChunkTextUseCase:
   return ChunkTextUseCase(chunker=LangChainTextChunker())
 
 
-def get_save_document_and_vectors_use_case(
-  session: Annotated[Session, Depends(get_db_session)],
-) -> SaveDocumentAndVectorsUseCase:
-  embedding_model = GeminiEmbeddingModel(
+def _create_embedding_model() -> GeminiEmbeddingModel:
+  return GeminiEmbeddingModel(
     api_key=settings.gemini_api_key,
     model_name=settings.gemini_embedding_model,
     dimension=settings.gemini_embedding_dimension,
   )
-  vector_store = QdrantVectorStore(
+
+
+def _create_vector_store() -> QdrantVectorStore:
+  return QdrantVectorStore(
     client=get_qdrant_client(),
     collection_name=settings.qdrant_collection,
   )
+
+
+def get_save_document_and_vectors_use_case(
+  session: Annotated[Session, Depends(get_db_session)],
+) -> SaveDocumentAndVectorsUseCase:
   return SaveDocumentAndVectorsUseCase(
     document_repository=PostgresDocumentRepository(session=session),
-    embedding_model=embedding_model,
-    vector_store=vector_store,
+    embedding_model=_create_embedding_model(),
+    vector_store=_create_vector_store(),
+  )
+
+
+def get_search_documents_use_case() -> SearchDocumentsUseCase:
+  return SearchDocumentsUseCase(
+    embedding_model=_create_embedding_model(),
+    vector_store=_create_vector_store(),
   )

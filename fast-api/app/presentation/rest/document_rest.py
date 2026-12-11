@@ -12,13 +12,23 @@ from app.application.use_cases.save_document_and_vectors_use_case import (
   SaveDocumentAndVectorsOutput,
   SaveDocumentAndVectorsUseCase,
 )
+from app.application.use_cases.search_documents_use_case import (
+  SearchDocumentsInput,
+  SearchDocumentsOutput,
+  SearchDocumentsUseCase,
+)
 from app.domain.document import DocumentChunk
 from app.infra.dependencies import (
   get_chunk_text_use_case,
   get_extract_and_clean_use_case,
   get_save_document_and_vectors_use_case,
+  get_search_documents_use_case,
 )
-from app.presentation.document_schema import DocumentResponse
+from app.presentation.document_schema import (
+  DocumentResponse,
+  SearchDocumentsRequest,
+  SearchDocumentsResponse,
+)
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
 
@@ -59,4 +69,26 @@ async def upload_document(
     "saved_vectors_count": saved.saved_vectors_count,
     "vector_size": saved.vector_size,
     "chunks": saved.document.chunks,
+  }
+
+
+@router.post("/search", response_model=SearchDocumentsResponse, status_code=200)
+def search_documents(
+  body: SearchDocumentsRequest,
+  search_use_case: Annotated[
+    SearchDocumentsUseCase, Depends(get_search_documents_use_case)
+  ],
+):
+  search_input: SearchDocumentsInput = SearchDocumentsInput(
+    query=body.query,
+    limit=body.limit,
+    doc_id=body.doc_id,
+    min_score=body.min_score,
+  )
+  search_output: SearchDocumentsOutput = search_use_case.execute(search_input)
+
+  return {
+    "query": search_output.query,
+    "total_results": search_output.total_results,
+    "results": search_output.results,
   }

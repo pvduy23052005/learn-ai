@@ -11,6 +11,7 @@ from qdrant_client.models import (
   PointStruct,
   VectorParams,
 )
+
 from app.application.abstractions.vector_store import (
   AbstractVectorStore,
   VectorSearchResult,
@@ -107,6 +108,9 @@ class QdrantVectorStore(AbstractVectorStore):
     limit: int = 5,
     doc_id: int | None = None,
   ) -> list[VectorSearchResult]:
+    if not self._client.collection_exists(self._collection_name):
+      return []
+
     query_filter = (
       Filter(
         must=[FieldCondition(key="doc_id", match=MatchValue(value=doc_id))]

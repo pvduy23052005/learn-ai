@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ChunkMetadataResponse(BaseModel):
@@ -34,3 +34,28 @@ class DocumentResponse(BaseModel):
   saved_vectors_count: int
   vector_size: int
   chunks: list[DocumentChunkResponse]
+
+
+class SearchDocumentsRequest(BaseModel):
+  query: str = Field(..., min_length=1, description="Nội dung cần tìm kiếm")
+  limit: int = Field(default=5, ge=1, le=50)
+  doc_id: int | None = Field(default=None, ge=1)
+  min_score: float | None = Field(default=None, ge=0.0, le=1.0)
+
+
+class SearchResultItemResponse(BaseModel):
+  model_config = ConfigDict(from_attributes=True)
+
+  doc_id: int
+  filename: str
+  section: str
+  chunk_index: int
+  content: str
+  content_hash: str
+  score: float
+
+
+class SearchDocumentsResponse(BaseModel):
+  query: str
+  total_results: int
+  results: list[SearchResultItemResponse]
