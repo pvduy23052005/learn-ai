@@ -179,9 +179,55 @@ class TestAskDocumentsUseCase(unittest.TestCase):
     )
 
     self.assertEqual(output.sources, [])
-    self.assertIn("Không tìm thấy thông tin liên quan", output.answer)
+    self.assertIn("chưa tìm thấy thông tin phù hợp", output.answer)
     self.assertEqual(prompt_builder.calls, [])
     self.assertEqual(llm_model.calls, [])
+
+  def test_greeting_and_capability_question_return_intro_without_rag(
+    self,
+  ) -> None:
+    embedding_model = FakeEmbeddingModel()
+    vector_store = FakeVectorStore([make_source()])
+    search_use_case = SearchDocumentsUseCase(embedding_model, vector_store)
+    llm_model = FakeLLMModel()
+    prompt_builder = FakePromptBuilder()
+    ask_use_case = AskDocumentsUseCase(
+      search_use_case, llm_model, prompt_builder
+    )
+
+    for q in (
+      "xin chào",
+      "bạn có thể làm gì cho tôi vậy",
+      "bạn có có thể làm cho tôi vậy",
+      "bạn là ai?",
+    ):
+      output: AskDocumentsOutput = ask_use_case.execute(
+        AskDocumentsInput(question=q)
+      )
+      self.assertEqual(output.sources, [])
+      self.assertIn("trợ lý hỏi đáp tài liệu", output.answer)
+
+    self.assertEqual(embedding_model.query_calls, [])
+    self.assertEqual(vector_store.search_calls, [])
+    self.assertEqual(llm_model.calls, [])
+
+  def test_greeting_with_document_topic_still_uses_rag(self) -> None:
+    search_use_case = SearchDocumentsUseCase(
+      FakeEmbeddingModel(), FakeVectorStore([make_source(score=0.85)])
+    )
+    llm_model = FakeLLMModel("Chuyên đề nói về Docker và Terraform.")
+    ask_use_case = AskDocumentsUseCase(
+      search_use_case, llm_model, FakePromptBuilder()
+    )
+
+    output: AskDocumentsOutput = ask_use_case.execute(
+      AskDocumentsInput(
+        question="xin chào bạn có thể cho tôi biết về tài liệu chuyên đề kỹ thuật được không"
+      )
+    )
+
+    self.assertEqual(len(output.sources), 1)
+    self.assertEqual(output.answer, "Chuyên đề nói về Docker và Terraform.")
 
   def test_blank_question_raises_bad_request_without_calling_dependencies(
     self,
@@ -249,7 +295,7 @@ class TestAskDocumentsUseCase(unittest.TestCase):
     )
 
     self.assertEqual(output.sources, [])
-    self.assertIn("Không tìm thấy thông tin liên quan", output.answer)
+    self.assertIn("chưa tìm thấy thông tin phù hợp", output.answer)
     self.assertEqual(llm_model.calls, [])
 
   def test_empty_llm_answer_raises_value_error(self) -> None:

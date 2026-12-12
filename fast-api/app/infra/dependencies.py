@@ -6,6 +6,7 @@ from qdrant_client import QdrantClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.application.abstractions.llm_model import AbstractLLMModel
 from app.application.use_cases.ask_documents_use_case import (
   AskDocumentsUseCase,
 )
@@ -34,6 +35,7 @@ from app.infra.external_services.gemini_embedding_model import (
   GeminiEmbeddingModel,
 )
 from app.infra.external_services.gemini_llm_model import GeminiLLMModel
+from app.infra.external_services.ollama_llm_model import OllamaLLMModel
 from app.infra.external_services.qdrant_vector_store import QdrantVectorStore
 from app.infra.prompts.ask_documents_prompt import AskDocumentsPromptBuilder
 
@@ -42,7 +44,7 @@ _postgres_engine: Engine | None = None
 _session_factory: sessionmaker[Session] | None = None
 _embedding_model: GeminiEmbeddingModel | None = None
 _vector_store: QdrantVectorStore | None = None
-_llm_model: GeminiLLMModel | None = None
+_llm_model: AbstractLLMModel | None = None
 _prompt_builder: AskDocumentsPromptBuilder | None = None
 
 
@@ -99,13 +101,21 @@ def get_vector_store() -> QdrantVectorStore:
   return _vector_store
 
 
-def get_llm_model() -> GeminiLLMModel:
+def get_llm_model() -> AbstractLLMModel:
   global _llm_model
   if _llm_model is None:
-    _llm_model = GeminiLLMModel(
-      api_key=settings.gemini_api_key,
-      model_name=settings.gemini_chat_model,
-    )
+    if settings.llm_provider == "ollama":
+      _llm_model = OllamaLLMModel(
+        base_url=settings.ollama_base_url,
+        model_name=settings.ollama_chat_model,
+        timeout=settings.ollama_timeout,
+        think=settings.ollama_think,
+      )
+    else:
+      _llm_model = GeminiLLMModel(
+        api_key=settings.gemini_api_key,
+        model_name=settings.gemini_chat_model,
+      )
   return _llm_model
 
 

@@ -1,5 +1,9 @@
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.application.use_cases.ask_documents_use_case import (
+  DEFAULT_ASK_MIN_SCORE,
+)
+
 
 class ChunkMetadataResponse(BaseModel):
   model_config = ConfigDict(from_attributes=True)
@@ -69,6 +73,9 @@ class SearchDocumentsResponse(BaseModel):
 class AskDocumentsRequest(_RetrievalFilterRequest):
   question: str = Field(
     ..., min_length=1, max_length=2000, description="Câu hỏi về tài liệu"
+  )
+  min_score: float | None = Field(
+    default=DEFAULT_ASK_MIN_SCORE, ge=0.0, le=1.0
   )
 
 

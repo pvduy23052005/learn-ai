@@ -1,4 +1,6 @@
+import re
 from dataclasses import dataclass
+
 from app.application.abstractions.ask_prompt_builder import (
   AbstractAskPromptBuilder,
   BuiltAskPrompt,
@@ -12,8 +14,30 @@ from app.application.use_cases.search_documents_use_case import (
 )
 from app.domain.exceptions import BadRequestError
 
+DEFAULT_ASK_MIN_SCORE: float = 0.45
+
 _EMPTY_CONTEXT_ANSWER: str = (
-  "Không tìm thấy thông tin liên quan trong tài liệu đã lưu để trả lời câu hỏi này."
+  "Mình chưa tìm thấy thông tin phù hợp trong các tài liệu hiện có. "
+  "Bạn thử đặt câu hỏi cụ thể hơn về nội dung tài liệu nhé."
+)
+
+_ASSISTANT_CAPABILITY_ANSWER: str = (
+  "Xin chào! Mình là trợ lý hỏi đáp tài liệu. Bạn có thể tải tài liệu lên "
+  "và đặt câu hỏi cụ thể về nội dung bên trong (tóm tắt đề tài, quy trình, "
+  "thông số hoặc tra cứu chi tiết) để mình tìm và trả lời giúp bạn."
+)
+
+_GREETING_PATTERN: re.Pattern[str] = re.compile(
+  r"^(?:xin\s+chào|chào(?:\s+bạn|\s+ai|\s+bot)?|hello|hi|hey)(?:[\s!?.~]*)$",
+  re.IGNORECASE,
+)
+
+_CAPABILITY_PATTERN: re.Pattern[str] = re.compile(
+  r"^(?:xin\s+chào[,!\s]*)?"
+  r"(?:bạn|bot|ai|trợ\s+lý)\s+"
+  r"(?:là\s+ai|(?:có\s+)+(?:thể\s+)?làm(?:\s+gì|\s+được\s+gì)?|làm\s+(?:được\s+)?gì|giúp\s+(?:được\s+)?gì)"
+  r"(?:\s+(?:cho|giúp)\s+tôi)?(?:\s+(?:vậy|nhỉ|thế|không|ạ))?[\s?!.]*$",
+  re.IGNORECASE,
 )
 
 
@@ -22,7 +46,7 @@ class AskDocumentsInput:
   question: str
   limit: int = 5
   doc_id: int | None = None
-  min_score: float | None = None
+  min_score: float | None = DEFAULT_ASK_MIN_SCORE
 
 
 @dataclass(frozen=True)
@@ -48,6 +72,13 @@ class AskDocumentsUseCase:
     cleaned_question: str = ask_input.question.strip()
     if not cleaned_question:
       raise BadRequestError("Câu hỏi không được để trống")
+
+    if self._is_small_talk_or_capability_question(cleaned_question):
+      return AskDocumentsOutput(
+        question=cleaned_question,
+        answer=_ASSISTANT_CAPABILITY_ANSWER,
+        sources=[],
+      )
 
     search_output: SearchDocumentsOutput = self.search_use_case.execute(
       SearchDocumentsInput(
@@ -81,4 +112,11 @@ class AskDocumentsUseCase:
       question=cleaned_question,
       answer=answer,
       sources=search_output.results,
+    )
+
+  def _is_small_talk_or_capability_question(self, question: str) -> bool:
+    normalized: str = " ".join(question.split())
+    return bool(
+      _GREETING_PATTERN.match(normalized)
+      or _CAPABILITY_PATTERN.match(normalized)
     )

@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -29,6 +30,12 @@ class Settings(BaseSettings):
   gemini_embedding_model: str = "gemini-embedding-001"
   gemini_embedding_dimension: int = 768
   gemini_chat_model: str = "gemini-3.5-flash-lite"
+
+  llm_provider: Literal["gemini", "ollama"] = "ollama"
+  ollama_base_url: str = "http://localhost:11434"
+  ollama_chat_model: str = "qwen3:4b"
+  ollama_timeout: float = 120.0
+  ollama_think: bool | None = None
 
 
 settings = Settings()
