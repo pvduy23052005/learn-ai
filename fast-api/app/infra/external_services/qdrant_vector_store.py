@@ -1,6 +1,7 @@
 import uuid
 
 from qdrant_client import QdrantClient
+from qdrant_client.http.exceptions import UnexpectedResponse
 from qdrant_client.models import (
   Distance,
   FieldCondition,
@@ -108,9 +109,6 @@ class QdrantVectorStore(AbstractVectorStore):
     limit: int = 5,
     doc_id: int | None = None,
   ) -> list[VectorSearchResult]:
-    if not self._client.collection_exists(self._collection_name):
-      return []
-
     query_filter = (
       Filter(
         must=[FieldCondition(key="doc_id", match=MatchValue(value=doc_id))]
@@ -118,13 +116,18 @@ class QdrantVectorStore(AbstractVectorStore):
       if doc_id is not None
       else None
     )
-    response = self._client.query_points(
-      collection_name=self._collection_name,
-      query=query_vector,
-      query_filter=query_filter,
-      limit=limit,
-      with_payload=True,
-    )
+    try:
+      response = self._client.query_points(
+        collection_name=self._collection_name,
+        query=query_vector,
+        query_filter=query_filter,
+        limit=limit,
+        with_payload=True,
+      )
+    except UnexpectedResponse as error:
+      if error.status_code == 404:
+        return []
+      raise
     results: list[VectorSearchResult] = []
     for point in response.points:
       payload = point.payload or {}

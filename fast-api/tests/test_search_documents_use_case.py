@@ -2,6 +2,8 @@ import unittest
 from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
+from httpx import Headers
+from qdrant_client.http.exceptions import UnexpectedResponse
 
 from app.application.abstractions.embedding_model import AbstractEmbeddingModel
 from app.application.abstractions.vector_store import (
@@ -147,13 +149,32 @@ class TestSearchDocumentsUseCase(unittest.TestCase):
 
   def test_qdrant_search_returns_empty_when_collection_missing(self) -> None:
     mock_client = MagicMock()
-    mock_client.collection_exists.return_value = False
+    mock_client.query_points.side_effect = UnexpectedResponse(
+      status_code=404,
+      reason_phrase="Not Found",
+      content=b"Collection not found",
+      headers=Headers(),
+    )
     store = QdrantVectorStore(client=mock_client, collection_name="documents")
 
     results: list[VectorSearchResult] = store.search(query_vector=[0.1, 0.2])
 
     self.assertEqual(results, [])
-    mock_client.query_points.assert_not_called()
+    mock_client.collection_exists.assert_not_called()
+    mock_client.query_points.assert_called_once()
+
+  def test_qdrant_search_reraises_non_404_errors(self) -> None:
+    mock_client = MagicMock()
+    mock_client.query_points.side_effect = UnexpectedResponse(
+      status_code=500,
+      reason_phrase="Internal Server Error",
+      content=b"Qdrant failure",
+      headers=Headers(),
+    )
+    store = QdrantVectorStore(client=mock_client, collection_name="documents")
+
+    with self.assertRaises(UnexpectedResponse):
+      store.search(query_vector=[0.1, 0.2])
 
   def test_search_endpoint_returns_results_and_validates_blank_query(self) -> None:
     results: list[VectorSearchResult] = [

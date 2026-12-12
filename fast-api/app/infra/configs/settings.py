@@ -28,6 +28,7 @@ class Settings(BaseSettings):
   gemini_api_key: str = ""
   gemini_embedding_model: str = "gemini-embedding-001"
   gemini_embedding_dimension: int = 768
+  gemini_chat_model: str = "gemini-3.5-flash-lite"
 
 
 settings = Settings()

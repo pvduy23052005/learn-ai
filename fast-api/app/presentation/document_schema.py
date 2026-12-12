@@ -36,11 +36,16 @@ class DocumentResponse(BaseModel):
   chunks: list[DocumentChunkResponse]
 
 
-class SearchDocumentsRequest(BaseModel):
-  query: str = Field(..., min_length=1, description="Nội dung cần tìm kiếm")
+class _RetrievalFilterRequest(BaseModel):
   limit: int = Field(default=5, ge=1, le=50)
   doc_id: int | None = Field(default=None, ge=1)
   min_score: float | None = Field(default=None, ge=0.0, le=1.0)
+
+
+class SearchDocumentsRequest(_RetrievalFilterRequest):
+  query: str = Field(
+    ..., min_length=1, max_length=2000, description="Nội dung cần tìm kiếm"
+  )
 
 
 class SearchResultItemResponse(BaseModel):
@@ -59,3 +64,15 @@ class SearchDocumentsResponse(BaseModel):
   query: str
   total_results: int
   results: list[SearchResultItemResponse]
+
+
+class AskDocumentsRequest(_RetrievalFilterRequest):
+  question: str = Field(
+    ..., min_length=1, max_length=2000, description="Câu hỏi về tài liệu"
+  )
+
+
+class AskDocumentsResponse(BaseModel):
+  question: str
+  answer: str
+  sources: list[SearchResultItemResponse]

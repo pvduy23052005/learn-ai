@@ -16,7 +16,11 @@ from app.infra.configs.postgres import (
 )
 from app.infra.configs.qdrant import check_qdrant_connection
 from app.infra.configs.settings import settings
-from app.infra.dependencies import get_postgres_engine, get_qdrant_client
+from app.infra.dependencies import (
+  get_postgres_engine,
+  get_qdrant_client,
+  get_vector_store,
+)
 from app.presentation.exception_handlers import register_exception_handlers
 from app.presentation.rest.document_rest import router as document_router
 
@@ -33,6 +37,7 @@ async def lifespan(application: FastAPI):
   postgres_engine = get_postgres_engine()
   try:
     check_qdrant_connection(qdrant_client)
+    get_vector_store().ensure_collection(settings.gemini_embedding_dimension)
     logger.info(
       "Qdrant connected: %s (collection=%s)",
       settings.qdrant_url,

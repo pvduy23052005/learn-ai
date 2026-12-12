@@ -6,6 +6,9 @@ from qdrant_client import QdrantClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.application.use_cases.ask_documents_use_case import (
+  AskDocumentsUseCase,
+)
 from app.application.use_cases.chunk_text_use_case import ChunkTextUseCase
 from app.application.use_cases.extract_clean_use_case import (
   ExtractAndCleanUseCase,
@@ -30,11 +33,17 @@ from app.infra.external_services.extractor import MarkItDownExtractor
 from app.infra.external_services.gemini_embedding_model import (
   GeminiEmbeddingModel,
 )
+from app.infra.external_services.gemini_llm_model import GeminiLLMModel
 from app.infra.external_services.qdrant_vector_store import QdrantVectorStore
+from app.infra.prompts.ask_documents_prompt import AskDocumentsPromptBuilder
 
 _qdrant_client: QdrantClient | None = None
 _postgres_engine: Engine | None = None
 _session_factory: sessionmaker[Session] | None = None
+_embedding_model: GeminiEmbeddingModel | None = None
+_vector_store: QdrantVectorStore | None = None
+_llm_model: GeminiLLMModel | None = None
+_prompt_builder: AskDocumentsPromptBuilder | None = None
 
 
 def get_qdrant_client() -> QdrantClient:
@@ -69,19 +78,42 @@ def get_chunk_text_use_case() -> ChunkTextUseCase:
   return ChunkTextUseCase(chunker=LangChainTextChunker())
 
 
-def _create_embedding_model() -> GeminiEmbeddingModel:
-  return GeminiEmbeddingModel(
-    api_key=settings.gemini_api_key,
-    model_name=settings.gemini_embedding_model,
-    dimension=settings.gemini_embedding_dimension,
-  )
+def get_embedding_model() -> GeminiEmbeddingModel:
+  global _embedding_model
+  if _embedding_model is None:
+    _embedding_model = GeminiEmbeddingModel(
+      api_key=settings.gemini_api_key,
+      model_name=settings.gemini_embedding_model,
+      dimension=settings.gemini_embedding_dimension,
+    )
+  return _embedding_model
 
 
-def _create_vector_store() -> QdrantVectorStore:
-  return QdrantVectorStore(
-    client=get_qdrant_client(),
-    collection_name=settings.qdrant_collection,
-  )
+def get_vector_store() -> QdrantVectorStore:
+  global _vector_store
+  if _vector_store is None:
+    _vector_store = QdrantVectorStore(
+      client=get_qdrant_client(),
+      collection_name=settings.qdrant_collection,
+    )
+  return _vector_store
+
+
+def get_llm_model() -> GeminiLLMModel:
+  global _llm_model
+  if _llm_model is None:
+    _llm_model = GeminiLLMModel(
+      api_key=settings.gemini_api_key,
+      model_name=settings.gemini_chat_model,
+    )
+  return _llm_model
+
+
+def get_ask_prompt_builder() -> AskDocumentsPromptBuilder:
+  global _prompt_builder
+  if _prompt_builder is None:
+    _prompt_builder = AskDocumentsPromptBuilder()
+  return _prompt_builder
 
 
 def get_save_document_and_vectors_use_case(
@@ -89,13 +121,21 @@ def get_save_document_and_vectors_use_case(
 ) -> SaveDocumentAndVectorsUseCase:
   return SaveDocumentAndVectorsUseCase(
     document_repository=PostgresDocumentRepository(session=session),
-    embedding_model=_create_embedding_model(),
-    vector_store=_create_vector_store(),
+    embedding_model=get_embedding_model(),
+    vector_store=get_vector_store(),
   )
 
 
 def get_search_documents_use_case() -> SearchDocumentsUseCase:
   return SearchDocumentsUseCase(
-    embedding_model=_create_embedding_model(),
-    vector_store=_create_vector_store(),
+    embedding_model=get_embedding_model(),
+    vector_store=get_vector_store(),
+  )
+
+
+def get_ask_documents_use_case() -> AskDocumentsUseCase:
+  return AskDocumentsUseCase(
+    search_use_case=get_search_documents_use_case(),
+    llm_model=get_llm_model(),
+    prompt_builder=get_ask_prompt_builder(),
   )

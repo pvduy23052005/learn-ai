@@ -2,6 +2,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, UploadFile
 
+from app.application.use_cases.ask_documents_use_case import (
+  AskDocumentsInput,
+  AskDocumentsOutput,
+  AskDocumentsUseCase,
+)
 from app.application.use_cases.chunk_text_use_case import ChunkTextUseCase
 from app.application.use_cases.extract_clean_use_case import (
   ExtractAndCleanUseCase,
@@ -19,12 +24,15 @@ from app.application.use_cases.search_documents_use_case import (
 )
 from app.domain.document import DocumentChunk
 from app.infra.dependencies import (
+  get_ask_documents_use_case,
   get_chunk_text_use_case,
   get_extract_and_clean_use_case,
   get_save_document_and_vectors_use_case,
   get_search_documents_use_case,
 )
 from app.presentation.document_schema import (
+  AskDocumentsRequest,
+  AskDocumentsResponse,
   DocumentResponse,
   SearchDocumentsRequest,
   SearchDocumentsResponse,
@@ -91,4 +99,26 @@ def search_documents(
     "query": search_output.query,
     "total_results": search_output.total_results,
     "results": search_output.results,
+  }
+
+
+@router.post("/ask", response_model=AskDocumentsResponse, status_code=200)
+def ask_documents(
+  body: AskDocumentsRequest,
+  ask_use_case: Annotated[
+    AskDocumentsUseCase, Depends(get_ask_documents_use_case)
+  ],
+):
+  ask_input: AskDocumentsInput = AskDocumentsInput(
+    question=body.question,
+    limit=body.limit,
+    doc_id=body.doc_id,
+    min_score=body.min_score,
+  )
+  ask_output: AskDocumentsOutput = ask_use_case.execute(ask_input)
+
+  return {
+    "question": ask_output.question,
+    "answer": ask_output.answer,
+    "sources": ask_output.sources,
   }
