@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Depends, File, Path, Query, UploadFile
 
 from app.application.use_cases.ask_documents_use_case import (
   AskDocumentsInput,
@@ -8,10 +8,20 @@ from app.application.use_cases.ask_documents_use_case import (
   AskDocumentsUseCase,
 )
 from app.application.use_cases.chunk_text_use_case import ChunkTextUseCase
+from app.application.use_cases.delete_document_use_case import (
+  DeleteDocumentOutput,
+  DeleteDocumentUseCase,
+)
 from app.application.use_cases.extract_clean_use_case import (
   ExtractAndCleanUseCase,
   ExtractedDocumentOutput,
   UploadedFileInput,
+)
+from app.application.use_cases.get_document_use_case import GetDocumentUseCase
+from app.application.use_cases.list_documents_use_case import (
+  ListDocumentsInput,
+  ListDocumentsOutput,
+  ListDocumentsUseCase,
 )
 from app.application.use_cases.save_document_and_vectors_use_case import (
   SaveDocumentAndVectorsOutput,
@@ -22,17 +32,23 @@ from app.application.use_cases.search_documents_use_case import (
   SearchDocumentsOutput,
   SearchDocumentsUseCase,
 )
-from app.domain.document import DocumentChunk
+from app.domain.document import Document, DocumentChunk
 from app.infra.dependencies import (
   get_ask_documents_use_case,
   get_chunk_text_use_case,
+  get_delete_document_use_case,
   get_extract_and_clean_use_case,
+  get_get_document_use_case,
+  get_list_documents_use_case,
   get_save_document_and_vectors_use_case,
   get_search_documents_use_case,
 )
 from app.presentation.document_schema import (
   AskDocumentsRequest,
   AskDocumentsResponse,
+  DeleteDocumentResponse,
+  DocumentDetailResponse,
+  DocumentListResponse,
   DocumentResponse,
   SearchDocumentsRequest,
   SearchDocumentsResponse,
@@ -122,3 +138,43 @@ def ask_documents(
     "answer": ask_output.answer,
     "sources": ask_output.sources,
   }
+
+
+@router.get("", response_model=DocumentListResponse, status_code=200)
+def list_documents(
+  list_use_case: Annotated[
+    ListDocumentsUseCase, Depends(get_list_documents_use_case)
+  ],
+  limit: Annotated[int, Query(ge=1, le=100)] = 20,
+  offset: Annotated[int, Query(ge=0)] = 0,
+):
+  list_input: ListDocumentsInput = ListDocumentsInput(
+    limit=limit,
+    offset=offset,
+  )
+  output: ListDocumentsOutput = list_use_case.execute(list_input)
+  return output
+
+
+@router.get("/{doc_id}", response_model=DocumentDetailResponse, status_code=200)
+def get_document(
+  doc_id: Annotated[int, Path(ge=1)],
+  get_use_case: Annotated[
+    GetDocumentUseCase, Depends(get_get_document_use_case)
+  ],
+):
+  document: Document = get_use_case.execute(doc_id)
+  return document
+
+
+@router.delete(
+  "/{doc_id}", response_model=DeleteDocumentResponse, status_code=200
+)
+def delete_document(
+  doc_id: Annotated[int, Path(ge=1)],
+  delete_use_case: Annotated[
+    DeleteDocumentUseCase, Depends(get_delete_document_use_case)
+  ],
+):
+  output: DeleteDocumentOutput = delete_use_case.execute(doc_id)
+  return output

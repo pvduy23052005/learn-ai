@@ -1,7 +1,7 @@
 from app.application.abstractions.document_repository import (
   AbstractDocumentRepository,
 )
-from app.domain.document import Document
+from app.domain.document import Document, DocumentSummary
 
 
 class InMemoryDatabase:
@@ -16,6 +16,14 @@ class InMemoryDocumentRepository(AbstractDocumentRepository):
     self._staged_documents: dict[int, Document] | None = None
     self._staged_next_id: int | None = None
 
+  def _stage_snapshot(self) -> None:
+    if self._staged_documents is None:
+      self._staged_documents = dict(self.db.documents)
+      self._staged_next_id = self.db.next_document_id
+
+  def get_by_id(self, doc_id: int) -> Document | None:
+    return self.db.documents.get(doc_id)
+
   def get_by_filename(self, filename: str) -> Document | None:
     target = filename.strip().lower()
     for document in self.db.documents.values():
@@ -29,10 +37,36 @@ class InMemoryDocumentRepository(AbstractDocumentRepository):
       return set()
     return {chunk.content_hash for chunk in existing.chunks}
 
+  def list_summaries(
+    self,
+    limit: int = 20,
+    offset: int = 0,
+  ) -> list[DocumentSummary]:
+    ordered = sorted(
+      self.db.documents.values(),
+      key=lambda doc: doc.id or 0,
+      reverse=True,
+    )
+    sliced = ordered[offset : offset + limit]
+    return [
+      DocumentSummary(
+        id=doc.id or 0,
+        filename=doc.filename,
+        content_type=doc.content_type,
+        size=doc.size,
+        version=doc.version,
+        total_chunks=doc.total_chunks,
+        created_at=doc.created_at,
+        updated_at=doc.updated_at,
+      )
+      for doc in sliced
+    ]
+
+  def count_all(self) -> int:
+    return len(self.db.documents)
+
   def save(self, document: Document) -> Document:
-    if self._staged_documents is None:
-      self._staged_documents = dict(self.db.documents)
-      self._staged_next_id = self.db.next_document_id
+    self._stage_snapshot()
 
     doc_id = (
       document.id if document.id is not None else self.db.next_document_id
@@ -51,9 +85,15 @@ class InMemoryDocumentRepository(AbstractDocumentRepository):
       version=document.version,
       content=document.content,
       chunks=document.chunks,
+      created_at=document.created_at,
+      updated_at=document.updated_at,
     )
     self.db.documents[doc_id] = created
     return created
+
+  def delete_by_id(self, doc_id: int) -> bool:
+    self._stage_snapshot()
+    return self.db.documents.pop(doc_id, None) is not None
 
   def commit(self) -> None:
     self._staged_documents = None

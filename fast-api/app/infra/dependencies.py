@@ -11,8 +11,15 @@ from app.application.use_cases.ask_documents_use_case import (
   AskDocumentsUseCase,
 )
 from app.application.use_cases.chunk_text_use_case import ChunkTextUseCase
+from app.application.use_cases.delete_document_use_case import (
+  DeleteDocumentUseCase,
+)
 from app.application.use_cases.extract_clean_use_case import (
   ExtractAndCleanUseCase,
+)
+from app.application.use_cases.get_document_use_case import GetDocumentUseCase
+from app.application.use_cases.list_documents_use_case import (
+  ListDocumentsUseCase,
 )
 from app.application.use_cases.save_document_and_vectors_use_case import (
   SaveDocumentAndVectorsUseCase,
@@ -148,4 +155,29 @@ def get_ask_documents_use_case() -> AskDocumentsUseCase:
     search_use_case=get_search_documents_use_case(),
     llm_model=get_llm_model(),
     prompt_builder=get_ask_prompt_builder(),
+  )
+
+
+def get_list_documents_use_case(
+  session: Annotated[Session, Depends(get_db_session)],
+) -> ListDocumentsUseCase:
+  return ListDocumentsUseCase(
+    document_repository=PostgresDocumentRepository(session=session),
+  )
+
+
+def get_get_document_use_case(
+  session: Annotated[Session, Depends(get_db_session)],
+) -> GetDocumentUseCase:
+  return GetDocumentUseCase(
+    document_repository=PostgresDocumentRepository(session=session),
+  )
+
+
+def get_delete_document_use_case(
+  session: Annotated[Session, Depends(get_db_session)],
+) -> DeleteDocumentUseCase:
+  return DeleteDocumentUseCase(
+    document_repository=PostgresDocumentRepository(session=session),
+    vector_store=get_vector_store(),
   )

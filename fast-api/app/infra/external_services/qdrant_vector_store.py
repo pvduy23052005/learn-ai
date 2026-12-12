@@ -79,12 +79,17 @@ class QdrantVectorStore(AbstractVectorStore):
     )
 
   def delete_by_doc_id(self, doc_id: int) -> None:
-    self._client.delete(
-      collection_name=self._collection_name,
-      points_selector=Filter(
-        must=[FieldCondition(key="doc_id", match=MatchValue(value=doc_id))]
-      ),
-    )
+    try:
+      self._client.delete(
+        collection_name=self._collection_name,
+        points_selector=Filter(
+          must=[FieldCondition(key="doc_id", match=MatchValue(value=doc_id))]
+        ),
+      )
+    except UnexpectedResponse as error:
+      if error.status_code == 404:
+        return
+      raise
 
   def delete_by_hashes(self, doc_id: int, content_hashes: list[str]) -> None:
     if not content_hashes:

@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import datetime
 
 
 @dataclass
@@ -26,7 +27,21 @@ class Document:
   version: int
   content: str
   chunks: list[DocumentChunk]
+  created_at: datetime | None = None
+  updated_at: datetime | None = None
 
   @property
   def total_chunks(self) -> int:
     return len(self.chunks)
+
+
+@dataclass(frozen=True)
+class DocumentSummary:
+  id: int
+  filename: str
+  content_type: str | None
+  size: int
+  version: int
+  total_chunks: int
+  created_at: datetime | None = None
+  updated_at: datetime | None = None

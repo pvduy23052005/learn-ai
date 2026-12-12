@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.application.use_cases.ask_documents_use_case import (
@@ -83,3 +85,45 @@ class AskDocumentsResponse(BaseModel):
   question: str
   answer: str
   sources: list[SearchResultItemResponse]
+
+
+class DocumentSummaryResponse(BaseModel):
+  model_config = ConfigDict(from_attributes=True)
+
+  id: int
+  filename: str
+  content_type: str | None
+  size: int
+  version: int
+  total_chunks: int
+  created_at: datetime | None = None
+  updated_at: datetime | None = None
+
+
+class DocumentListResponse(BaseModel):
+  model_config = ConfigDict(from_attributes=True)
+
+  total_documents: int
+  documents: list[DocumentSummaryResponse]
+
+
+class DocumentDetailResponse(BaseModel):
+  model_config = ConfigDict(from_attributes=True)
+
+  id: int
+  filename: str
+  content_type: str | None
+  size: int
+  version: int
+  total_chunks: int
+  created_at: datetime | None = None
+  updated_at: datetime | None = None
+  chunks: list[DocumentChunkResponse]
+
+
+class DeleteDocumentResponse(BaseModel):
+  model_config = ConfigDict(from_attributes=True)
+
+  id: int
+  filename: str
+  deleted: bool

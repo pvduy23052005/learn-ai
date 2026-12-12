@@ -8,6 +8,7 @@ from app.domain.document import (
   ChunkMetadata,
   Document,
   DocumentChunk,
+  DocumentSummary,
 )
 from app.infra.database.models.document_chunk_model import DocumentChunkModel
 from app.infra.database.models.document_model import DocumentModel
@@ -16,6 +17,12 @@ from app.infra.database.models.document_model import DocumentModel
 class PostgresDocumentRepository(AbstractDocumentRepository):
   def __init__(self, session: Session):
     self.session = session
+
+  def get_by_id(self, doc_id: int) -> Document | None:
+    model = self.session.get(DocumentModel, doc_id)
+    if model is None:
+      return None
+    return self._to_domain(model)
 
   def get_by_filename(self, filename: str) -> Document | None:
     target = filename.strip().lower()
@@ -35,6 +42,49 @@ class PostgresDocumentRepository(AbstractDocumentRepository):
       .where(func.lower(DocumentModel.filename) == target)
     )
     return set(self.session.scalars(statement).all())
+
+  def list_summaries(
+    self,
+    limit: int = 20,
+    offset: int = 0,
+  ) -> list[DocumentSummary]:
+    statement = (
+      select(
+        DocumentModel.id,
+        DocumentModel.filename,
+        DocumentModel.content_type,
+        DocumentModel.size,
+        DocumentModel.version,
+        DocumentModel.created_at,
+        DocumentModel.updated_at,
+        func.count(DocumentChunkModel.id).label("total_chunks"),
+      )
+      .outerjoin(
+        DocumentChunkModel, DocumentChunkModel.doc_id == DocumentModel.id
+      )
+      .group_by(DocumentModel.id)
+      .order_by(DocumentModel.id.desc())
+      .limit(limit)
+      .offset(offset)
+    )
+    rows = self.session.execute(statement).all()
+    return [
+      DocumentSummary(
+        id=row.id,
+        filename=row.filename,
+        content_type=row.content_type,
+        size=row.size,
+        version=row.version,
+        total_chunks=int(row.total_chunks),
+        created_at=row.created_at,
+        updated_at=row.updated_at,
+      )
+      for row in rows
+    ]
+
+  def count_all(self) -> int:
+    statement = select(func.count(DocumentModel.id))
+    return int(self.session.scalar(statement) or 0)
 
   def save(self, document: Document) -> Document:
     chunk_models = [
@@ -74,6 +124,14 @@ class PostgresDocumentRepository(AbstractDocumentRepository):
     self.session.refresh(model)
     return self._to_domain(model)
 
+  def delete_by_id(self, doc_id: int) -> bool:
+    model = self.session.get(DocumentModel, doc_id)
+    if model is None:
+      return False
+    self.session.delete(model)
+    self.session.flush()
+    return True
+
   def commit(self) -> None:
     self.session.commit()
 
@@ -103,4 +161,6 @@ class PostgresDocumentRepository(AbstractDocumentRepository):
       version=model.version,
       content=model.content,
       chunks=chunks,
+      created_at=model.created_at,
+      updated_at=model.updated_at,
     )
