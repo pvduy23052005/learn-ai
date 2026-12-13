@@ -68,9 +68,7 @@ class InMemoryDocumentRepository(AbstractDocumentRepository):
   def save(self, document: Document) -> Document:
     self._stage_snapshot()
 
-    doc_id = (
-      document.id if document.id is not None else self.db.next_document_id
-    )
+    doc_id = document.id if document.id is not None else self.db.next_document_id
     if document.id is None:
       self.db.next_document_id += 1
 

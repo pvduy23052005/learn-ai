@@ -74,9 +74,7 @@ class FakeVectorStore(AbstractVectorStore):
       self.points[key] = chunk
 
   def delete_by_doc_id(self, doc_id: int) -> None:
-    self.points = {
-      key: val for key, val in self.points.items() if key[0] != doc_id
-    }
+    self.points = {key: val for key, val in self.points.items() if key[0] != doc_id}
 
   def delete_by_hashes(self, doc_id: int, content_hashes: list[str]) -> None:
     self.deleted_hashes.append((doc_id, content_hashes))
@@ -198,9 +196,7 @@ class TestDocumentUseCases(unittest.TestCase):
     self.assertEqual(vector_store.deleted_hashes, [(1, [old_hash])])
 
   def test_embed_failure_keeps_db_clean_so_retry_succeeds(self) -> None:
-    chunker = FakeTextChunker(
-      {"v1": [TextSplitPiece(content="Alpha", header="H1")]}
-    )
+    chunker = FakeTextChunker({"v1": [TextSplitPiece(content="Alpha", header="H1")]})
     chunk_uc = ChunkTextUseCase(chunker=chunker)
     repo = InMemoryDocumentRepository(InMemoryDatabase())
     embed_model = FakeEmbeddingModel(fail=True)
@@ -221,9 +217,7 @@ class TestDocumentUseCases(unittest.TestCase):
     self.assertEqual(len(vector_store.points), 1)
 
   def test_qdrant_failure_rolls_back_db_so_retry_succeeds(self) -> None:
-    chunker = FakeTextChunker(
-      {"v1": [TextSplitPiece(content="Alpha", header="H1")]}
-    )
+    chunker = FakeTextChunker({"v1": [TextSplitPiece(content="Alpha", header="H1")]})
     chunk_uc = ChunkTextUseCase(chunker=chunker)
     repo = InMemoryDocumentRepository(InMemoryDatabase())
     embed_model = FakeEmbeddingModel()

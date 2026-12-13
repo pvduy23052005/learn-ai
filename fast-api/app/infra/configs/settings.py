@@ -22,9 +22,7 @@ class Settings(BaseSettings):
   qdrant_api_key: str = ""
   qdrant_collection: str = "documents"
 
-  database_url: str = (
-    "postgresql+psycopg://postgres:postgres@localhost:5432/fastapi_db"
-  )
+  database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/fastapi_db"
 
   gemini_api_key: str = ""
   gemini_embedding_model: str = "gemini-embedding-001"

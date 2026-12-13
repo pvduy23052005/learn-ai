@@ -37,9 +37,7 @@ class ExtractAndCleanUseCase:
     if not file_input.raw_bytes:
       raise BadRequestError("File không được để trống")
 
-    extracted_text = self.file_extractor.extract(
-      filename, file_input.raw_bytes
-    )
+    extracted_text = self.file_extractor.extract(filename, file_input.raw_bytes)
     cleaned_content = self._clean_text(extracted_text)
 
     if not cleaned_content:

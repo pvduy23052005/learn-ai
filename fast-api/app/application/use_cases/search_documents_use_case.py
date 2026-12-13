@@ -27,7 +27,6 @@ class SearchDocumentsOutput:
 
 
 class SearchDocumentsUseCase:
-
   def __init__(
     self,
     embedding_model: AbstractEmbeddingModel,
@@ -36,9 +35,7 @@ class SearchDocumentsUseCase:
     self.embedding_model = embedding_model
     self.vector_store = vector_store
 
-  def execute(
-    self, search_input: SearchDocumentsInput
-  ) -> SearchDocumentsOutput:
+  def execute(self, search_input: SearchDocumentsInput) -> SearchDocumentsOutput:
     cleaned_query: str = search_input.query.strip()
     if not cleaned_query:
       raise BadRequestError("Câu truy vấn không được để trống")

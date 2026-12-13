@@ -7,6 +7,7 @@ from app.infra.configs.postgres import Base
 if TYPE_CHECKING:
   from app.infra.database.models.document_chunk_model import DocumentChunkModel
 
+
 class DocumentModel(Base):
   __tablename__ = "documents"
 

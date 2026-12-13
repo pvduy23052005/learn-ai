@@ -9,6 +9,7 @@ def create_qdrant_client() -> QdrantClient:
     api_key=settings.qdrant_api_key or None,
   )
 
+
 def check_qdrant_connection(client: QdrantClient) -> bool:
   client.get_collections()
   return True

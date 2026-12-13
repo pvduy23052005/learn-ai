@@ -73,9 +73,7 @@ async def upload_document(
   extract_use_case: Annotated[
     ExtractAndCleanUseCase, Depends(get_extract_and_clean_use_case)
   ],
-  chunk_use_case: Annotated[
-    ChunkTextUseCase, Depends(get_chunk_text_use_case)
-  ],
+  chunk_use_case: Annotated[ChunkTextUseCase, Depends(get_chunk_text_use_case)],
   save_use_case: Annotated[
     SaveDocumentAndVectorsUseCase,
     Depends(get_save_document_and_vectors_use_case),
@@ -131,9 +129,7 @@ def search_documents(
 @router.post("/ask/stream", status_code=200)
 def ask_documents_stream(
   body: AskDocumentsRequest,
-  ask_use_case: Annotated[
-    AskDocumentsUseCase, Depends(get_ask_documents_use_case)
-  ],
+  ask_use_case: Annotated[AskDocumentsUseCase, Depends(get_ask_documents_use_case)],
 ) -> StreamingResponse:
   session: AskStreamSession = ask_use_case.prepare_stream(
     AskDocumentsInput(**body.model_dump())
@@ -143,8 +139,7 @@ def ask_documents_stream(
     yield AskStreamSourcesEvent(
       question=session.question,
       sources=[
-        SearchResultItemResponse.model_validate(item)
-        for item in session.sources
+        SearchResultItemResponse.model_validate(item) for item in session.sources
       ],
     ).to_sse()
 
@@ -171,9 +166,7 @@ def ask_documents_stream(
 
 @router.get("", response_model=DocumentListResponse, status_code=200)
 def list_documents(
-  list_use_case: Annotated[
-    ListDocumentsUseCase, Depends(get_list_documents_use_case)
-  ],
+  list_use_case: Annotated[ListDocumentsUseCase, Depends(get_list_documents_use_case)],
   limit: Annotated[int, Query(ge=1, le=100)] = 20,
   offset: Annotated[int, Query(ge=0)] = 0,
 ):
@@ -188,17 +181,13 @@ def list_documents(
 @router.get("/{doc_id}", response_model=DocumentDetailResponse, status_code=200)
 def get_document(
   doc_id: Annotated[int, Path(ge=1)],
-  get_use_case: Annotated[
-    GetDocumentUseCase, Depends(get_get_document_use_case)
-  ],
+  get_use_case: Annotated[GetDocumentUseCase, Depends(get_get_document_use_case)],
 ):
   document: Document = get_use_case.execute(doc_id)
   return document
 
 
-@router.delete(
-  "/{doc_id}", response_model=DeleteDocumentResponse, status_code=200
-)
+@router.delete("/{doc_id}", response_model=DeleteDocumentResponse, status_code=200)
 def delete_document(
   doc_id: Annotated[int, Path(ge=1)],
   delete_use_case: Annotated[

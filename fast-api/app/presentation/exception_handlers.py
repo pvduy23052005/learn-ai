@@ -9,6 +9,7 @@ from app.domain.exceptions import AppError
 
 logger = logging.getLogger("app.exceptions")
 
+
 def _error_payload(
   *,
   error: str,
@@ -28,7 +29,7 @@ def _error_payload(
 
 
 def register_exception_handlers(app: FastAPI) -> None:
-  
+
   @app.exception_handler(AppError)
   async def app_error_handler(request: Request, exc: AppError):
     return JSONResponse(
@@ -41,9 +42,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     )
 
   @app.exception_handler(RequestValidationError)
-  async def validation_error_handler(
-    request: Request, exc: RequestValidationError
-  ):
+  async def validation_error_handler(request: Request, exc: RequestValidationError):
     details = [
       {
         "field": ".".join(str(loc) for loc in err["loc"] if loc != "body"),
@@ -62,9 +61,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     )
 
   @app.exception_handler(StarletteHTTPException)
-  async def http_exception_handler(
-    request: Request, exc: StarletteHTTPException
-  ):
+  async def http_exception_handler(request: Request, exc: StarletteHTTPException):
     return JSONResponse(
       status_code=exc.status_code,
       content=_error_payload(
@@ -76,9 +73,7 @@ def register_exception_handlers(app: FastAPI) -> None:
 
   @app.exception_handler(Exception)
   async def unhandled_exception_handler(request: Request, exc: Exception):
-    logger.exception(
-      "Unhandled error on %s %s", request.method, request.url.path
-    )
+    logger.exception("Unhandled error on %s %s", request.method, request.url.path)
     return JSONResponse(
       status_code=500,
       content=_error_payload(

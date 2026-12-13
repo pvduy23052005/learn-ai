@@ -48,8 +48,8 @@ class SaveDocumentAndVectorsUseCase:
     extracted: ExtractedDocumentOutput,
     chunks: list[DocumentChunk],
   ) -> SaveDocumentAndVectorsOutput:
-    existing_document: Document | None = (
-      self.document_repository.get_by_filename(extracted.filename)
+    existing_document: Document | None = self.document_repository.get_by_filename(
+      extracted.filename
     )
     diff: _ChunkDiff = self._diff_chunks(existing_document, chunks)
     vector_size: int = self.embedding_model.vector_size
@@ -92,7 +92,7 @@ class SaveDocumentAndVectorsUseCase:
     )
 
   def _diff_chunks(
-    self, 
+    self,
     existing_document: Document | None,
     chunks: list[DocumentChunk],
   ) -> _ChunkDiff:
@@ -129,8 +129,7 @@ class SaveDocumentAndVectorsUseCase:
       return False
 
     existing_sequence: list[tuple[int, str]] = [
-      (chunk.chunk_index, chunk.content_hash)
-      for chunk in existing_document.chunks
+      (chunk.chunk_index, chunk.content_hash) for chunk in existing_document.chunks
     ]
     incoming_sequence: list[tuple[int, str]] = [
       (chunk.chunk_index, chunk.content_hash) for chunk in chunks
@@ -140,9 +139,7 @@ class SaveDocumentAndVectorsUseCase:
       and existing_document.content == extracted.content
     )
 
-  def _embed_new_chunks(
-    self, new_chunks: list[DocumentChunk]
-  ) -> list[list[float]]:
+  def _embed_new_chunks(self, new_chunks: list[DocumentChunk]) -> list[list[float]]:
     if not new_chunks:
       return []
 
@@ -224,13 +221,9 @@ class SaveDocumentAndVectorsUseCase:
     if not is_new_document and diff.removed_hashes:
       self.vector_store.delete_by_hashes(document.id, diff.removed_hashes)
 
-    new_chunk_indices: set[int] = {
-      chunk.chunk_index for chunk in diff.new_chunks
-    }
+    new_chunk_indices: set[int] = {chunk.chunk_index for chunk in diff.new_chunks}
     chunks_to_upsert: list[DocumentChunk] = [
-      chunk
-      for chunk in document.chunks
-      if chunk.chunk_index in new_chunk_indices
+      chunk for chunk in document.chunks if chunk.chunk_index in new_chunk_indices
     ]
     if not chunks_to_upsert:
       return 0

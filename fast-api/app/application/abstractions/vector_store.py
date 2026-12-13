@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from app.domain.document import DocumentChunk
 
+
 @dataclass(frozen=True)
 class VectorSearchResult:
   doc_id: int
@@ -12,6 +13,7 @@ class VectorSearchResult:
   content: str
   content_hash: str
   score: float
+
 
 class AbstractVectorStore(ABC):
   @abstractmethod

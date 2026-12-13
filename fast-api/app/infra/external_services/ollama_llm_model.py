@@ -14,7 +14,6 @@ _CLOSE_THINK_TAG = "</think>"
 
 
 class _StreamingThinkFilter:
-
   def __init__(self) -> None:
     self._in_think = False
     self._emitted = False
@@ -91,7 +90,6 @@ class _StreamingThinkFilter:
 
 
 class OllamaLLMModel(AbstractLLMModel):
-
   def __init__(
     self,
     base_url: str = "http://localhost:11434",

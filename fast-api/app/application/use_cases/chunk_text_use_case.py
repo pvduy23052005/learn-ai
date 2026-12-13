@@ -11,7 +11,6 @@ from app.domain.document import ChunkMetadata, DocumentChunk
 
 
 class ChunkTextUseCase:
-
   def __init__(self, chunker: AbstractTextChunker):
     self.chunker = chunker
 
@@ -25,14 +24,10 @@ class ChunkTextUseCase:
         continue
 
       context: str = (
-        f"{extracted.filename} | {piece.header}"
-        if piece.header
-        else extracted.filename
+        f"{extracted.filename} | {piece.header}" if piece.header else extracted.filename
       )
       chunk_content: str = f"[{context}]\n{pure_text}"
-      content_hash: str = hashlib.sha256(
-        chunk_content.encode("utf-8")
-      ).hexdigest()
+      content_hash: str = hashlib.sha256(chunk_content.encode("utf-8")).hexdigest()
       token_count: int = max(1, len(chunk_content) // 4)
       chunks.append(
         DocumentChunk(

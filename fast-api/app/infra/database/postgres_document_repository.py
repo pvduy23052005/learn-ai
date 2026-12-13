@@ -59,9 +59,7 @@ class PostgresDocumentRepository(AbstractDocumentRepository):
         DocumentModel.updated_at,
         func.count(DocumentChunkModel.id).label("total_chunks"),
       )
-      .outerjoin(
-        DocumentChunkModel, DocumentChunkModel.doc_id == DocumentModel.id
-      )
+      .outerjoin(DocumentChunkModel, DocumentChunkModel.doc_id == DocumentModel.id)
       .group_by(DocumentModel.id)
       .order_by(DocumentModel.id.desc())
       .limit(limit)

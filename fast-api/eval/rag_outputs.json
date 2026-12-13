@@ -1,0 +1,1332 @@
+[
+  {
+    "id": "q01",
+    "category": "single_hop",
+    "question": "Quản trị hạ tầng truyền thống gặp những hạn chế nào?",
+    "must_refuse": false,
+    "expected_points": [
+      "Chậm và tốn công sức (cài đặt máy chủ thủ công mất nhiều giờ)",
+      "Dễ sai sót do con người (gõ nhầm lệnh, cấu hình thiếu sót gây lỗ hổng bảo mật)",
+      "Trôi dạt cấu hình giữa các môi trường",
+      "Khôi phục sự cố kém (phụ thuộc trí nhớ cá nhân hoặc tài liệu lỗi thời)"
+    ],
+    "answer": "Thực trạng quản trị hạ tầng truyền thống có các hạn chế sau:\n*   **Chậm và tốn công sức:** Việc cài đặt máy chủ thủ công mất nhiều giờ, không đáp ứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n*   **Dễ sai sót do con người:** Gõ nhầm lệnh hoặc cấu hình thiếu sót gây ra lỗ hổng bảo mật.\n*   **Trôi dạt cấu hình:** Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian (ví dụ: lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\") do các bản vá lỗi thủ công.\n*   **Khôi phục sự cố kém:** Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí nhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.648,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.6257,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.6127,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6047,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6027,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      }
+    ]
+  },
+  {
+    "id": "q02",
+    "category": "single_hop",
+    "question": "Hiện tượng trôi dạt cấu hình trong quản trị truyền thống là gì?",
+    "must_refuse": false,
+    "expected_points": [
+      "Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công",
+      "Dẫn đến lỗi 'chạy được ở máy cục bộ nhưng lỗi trên máy chủ'"
+    ],
+    "answer": "Hiện tượng trôi dạt cấu hình trong quản trị truyền thống là tình trạng môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến hậu quả \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6086,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6055,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.5991,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.5944,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.5871,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      }
+    ]
+  },
+  {
+    "id": "q03",
+    "category": "single_hop",
+    "question": "Tại sao đề tài lại chọn Terraform cho việc khởi tạo hạ tầng?",
+    "must_refuse": false,
+    "expected_points": [
+      "Xuất sắc trong việc tạo và quản lý vòng đời tài nguyên phần cứng, máy ảo",
+      "Hoạt động theo mô hình khai báo và tệp trạng thái"
+    ],
+    "answer": "Đề tài lựa chọn Terraform vì công cụ này xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần cứng, máy ảo theo mô hình khai báo và tệp trạng thái. Việc sử dụng nó giúp đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch sử thay đổi cho toàn bộ hạ tầng (máy chủ, mạng, dịch vụ).",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.745,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.7157,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.692,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6895,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6859,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      }
+    ]
+  },
+  {
+    "id": "q04",
+    "category": "single_hop",
+    "question": "Cơ chế hoạt động của Ansible được mô tả như thế nào trong tài liệu?",
+    "must_refuse": false,
+    "expected_points": [
+      "Cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật",
+      "Không cần cài phần mềm điều khiển trên máy đích (hoạt động qua SSH)"
+    ],
+    "answer": "Theo tài liệu, Ansible xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích mà hoạt động qua SSH. Tài liệu cũng nêu rõ Ansible được sử dụng để tự động cấp phát danh mục máy chủ từ Terraform, sau đó tiến hành cấu hình bảo mật (tường lửa UFW), thiết lập tài khoản người dùng an toàn, cài đặt Docker Engine và cấu hình Nginx cho các máy ảo trong cụm thực nghiệm.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.6744,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.6652,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6573,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6561,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6531,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      }
+    ]
+  },
+  {
+    "id": "q05",
+    "category": "single_hop",
+    "question": "Môi trường thực hành của đề tài sử dụng công nghệ ảo hóa và hệ điều hành gì?",
+    "must_refuse": false,
+    "expected_points": [
+      "Ảo hóa bằng Canonical Multipass",
+      "Cụm 02 máy ảo chạy cục bộ",
+      "Hệ điều hành Ubuntu 22.04 LTS"
+    ],
+    "answer": "Môi trường thực hành của đề tài sử dụng công nghệ ảo hóa là Canonical Multipass (chạy Ubuntu 22.04 LTS) và bao gồm cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.7332,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.7243,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.699,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6884,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.6873,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      }
+    ]
+  },
+  {
+    "id": "q06",
+    "category": "single_hop",
+    "question": "Kiến trúc phân bổ của 2 máy ảo trong phạm vi nghiên cứu gồm những gì?",
+    "must_refuse": false,
+    "expected_points": [
+      "Máy ảo 1 (Máy chủ ứng dụng): chạy Nginx và Docker Container chứa ứng dụng backend",
+      "Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): chạy cơ sở dữ liệu và theo dõi hệ thống"
+    ],
+    "answer": "Kiến trúc phân bổ của 2 máy ảo trong phạm vi nghiên cứu gồm:\n\n*   **Máy ảo 1 (Máy chủ ứng dụng):** Chạy Nginx và Docker Container chứa ứng dụng backend.\n*   **Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát):** Chạy cơ sở dữ liệu và theo dõi hệ thống.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.7174,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6918,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6495,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.6494,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 5,
+        "score": 0.6256,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n● Sản phẩm kỹ thuật:\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được\n● Sản phẩm kỹ thuật:\n1. Kho mã nguồn Git hoàn chỉnh gồm mã nguồn ứng dụng, mã nguồn Terraform,\nkịch bản Ansible, Dockerfile và kịch bản GitHub Actions.\n2. Hệ thống hạ tầng tự động: Khởi tạo toàn bộ môi trường và đưa ứng dụng lên hoạt động chỉ với 1 câu lệnh; tự động cập nhật lên máy chủ sau mỗi lần đẩy mã nguồn lên Git.\n● Sản phẩm học thuật:\n1. Bảng số liệu và đồ thị đo lường thực nghiệm chứng minh hiệu quả: Giảm\n~80-85% thời gian khởi tạo và ~95% thời gian khôi phục sự cố.\n2. Báo cáo chuyên đề toàn văn (5 chương) chuẩn quy cách học thuật của nhà\ntrường."
+      }
+    ]
+  },
+  {
+    "id": "q07",
+    "category": "single_hop",
+    "question": "Những nội dung nào nằm ngoài phạm vi nghiên cứu của đề tài?",
+    "must_refuse": false,
+    "expected_points": [
+      "Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay Docker Swarm",
+      "Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu"
+    ],
+    "answer": "Nội dung nằm ngoài phạm vi nghiên cứu bao gồm:\n*   Các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay Docker Swarm.\n*   Logic nghiệp vụ nội bộ của ứng dụng mẫu.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.6901,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6797,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6539,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6474,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 5,
+        "score": 0.6334,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n● Sản phẩm kỹ thuật:\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được\n● Sản phẩm kỹ thuật:\n1. Kho mã nguồn Git hoàn chỉnh gồm mã nguồn ứng dụng, mã nguồn Terraform,\nkịch bản Ansible, Dockerfile và kịch bản GitHub Actions.\n2. Hệ thống hạ tầng tự động: Khởi tạo toàn bộ môi trường và đưa ứng dụng lên hoạt động chỉ với 1 câu lệnh; tự động cập nhật lên máy chủ sau mỗi lần đẩy mã nguồn lên Git.\n● Sản phẩm học thuật:\n1. Bảng số liệu và đồ thị đo lường thực nghiệm chứng minh hiệu quả: Giảm\n~80-85% thời gian khởi tạo và ~95% thời gian khôi phục sự cố.\n2. Báo cáo chuyên đề toàn văn (5 chương) chuẩn quy cách học thuật của nhà\ntrường."
+      }
+    ]
+  },
+  {
+    "id": "q08",
+    "category": "single_hop",
+    "question": "Đề tài sử dụng những phương pháp nghiên cứu nào?",
+    "must_refuse": false,
+    "expected_points": [
+      "Nghiên cứu tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat, Docker và quy chuẩn phần mềm",
+      "Thực nghiệm phát triển (lập trình mã nguồn Terraform, Ansible, Dockerfile, CI/CD)",
+      "So sánh đối chiếu hiệu năng giữa phương pháp quản trị thủ công và tự động hóa"
+    ],
+    "answer": "Đề tài sử dụng ba phương pháp nghiên cứu chính sau:\n\n1. **Nghiên cứu tài liệu**: Phân tích các tài liệu kỹ thuật từ HashiCorp, Red Hat, Docker và các quy chuẩn phần mềm liên quan.\n2. **Thực nghiệm phát triển**: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp đóng gói Dockerfile và kịch bản CI/CD.\n3. **So sánh đối chiếu**: Đánh giá hiệu năng giữa phương pháp quản trị thủ công và phương pháp tự động hóa thông qua các chỉ số định lượng như thời gian khởi tạo hạ tầng, tốc độ triển khai phiên bản mới và thời gian khôi phục sau sự cố.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.7117,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.7033,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6819,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.6761,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6666,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      }
+    ]
+  },
+  {
+    "id": "q09",
+    "category": "single_hop",
+    "question": "Kết quả thực nghiệm dự kiến giúp giảm bao nhiêu phần trăm thời gian khởi tạo và khôi phục sự cố?",
+    "must_refuse": false,
+    "expected_points": [
+      "Giảm khoảng 80-85% thời gian khởi tạo",
+      "Giảm khoảng 95% thời gian khôi phục sự cố"
+    ],
+    "answer": "Kết quả thực nghiệm dự kiến giúp giảm khoảng 80-85% thời gian khởi tạo và ~95% thời gian khôi phục sự cố.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 5,
+        "score": 0.6649,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n● Sản phẩm kỹ thuật:\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được\n● Sản phẩm kỹ thuật:\n1. Kho mã nguồn Git hoàn chỉnh gồm mã nguồn ứng dụng, mã nguồn Terraform,\nkịch bản Ansible, Dockerfile và kịch bản GitHub Actions.\n2. Hệ thống hạ tầng tự động: Khởi tạo toàn bộ môi trường và đưa ứng dụng lên hoạt động chỉ với 1 câu lệnh; tự động cập nhật lên máy chủ sau mỗi lần đẩy mã nguồn lên Git.\n● Sản phẩm học thuật:\n1. Bảng số liệu và đồ thị đo lường thực nghiệm chứng minh hiệu quả: Giảm\n~80-85% thời gian khởi tạo và ~95% thời gian khôi phục sự cố.\n2. Báo cáo chuyên đề toàn văn (5 chương) chuẩn quy cách học thuật của nhà\ntrường."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.6379,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6228,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.6105,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6086,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      }
+    ]
+  },
+  {
+    "id": "q10",
+    "category": "single_hop",
+    "question": "Báo cáo chuyên đề dự kiến gồm mấy chương?",
+    "must_refuse": false,
+    "expected_points": [
+      "Báo cáo chuyên đề toàn văn gồm 5 chương, chuẩn quy cách học thuật của nhà trường"
+    ],
+    "answer": "Báo cáo chuyên đề toàn văn được dự kiến gồm 5 chương.",
+    "sources": [
+      {
+        "doc_id": 4,
+        "filename": "TB918_kh_hk1_2026-2027.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.6627,
+        "content": "[TB918_kh_hk1_2026-2027.pdf]\n1. K~ ho:;ich h9c t~p: tri€n khai theo k~ ho?ch sau day\n| STT | N9i dung | | ThOi gian | Gbi chu | |\n| ---- | --------- | --- | ---------- | -------- | --- |\nKi\\ ho?ch b9c va tbi I\n| DOi viri sin It vien K67 trit vi | | | | Bat dau hqc tir | ngay |\n| --------------------------------- | --- | --- | --- | ---------------- | ----- |\n20 twin tir 31/08/2026- 17/0J/2027\n| 1 | | | | 03/9/2026 | |\n| --- | --- | --- | --- | ---------- | --- |\ntru·ilc h9c t/zeo 2 giai ilorpz\n1.1 Giai do?n I 08 twin tu: 31/08/2026 - 25/10/2026 a Thai gian h9c b Thai gian 6n thi va thi 02 tudn tir 26/10/2026 - 08/1 J/2026\n1.2 Giai do?n 2\n| Thmgian h9c | | 08 tudn tfr 09/1112026 - | 03/01/2027 | | |\n| ------------ | --- | ------------------------ | ----------- | --- | --- |\na b Thai gian 6n thi va thi 02 tudn tir 04/01/2027 - 17/01/2027 DOi vUi nhOm sinh viin tlI{rC K~ ho?ch se duqc s~p x~p linh ho?t k€\n| hifn | ho11ch rii!ng theo il{ic | | | | |\n| ----- | ------------------------- | --- | --- | --- | --- |"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 5,
+        "score": 0.6543,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n● Sản phẩm kỹ thuật:\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được\n● Sản phẩm kỹ thuật:\n1. Kho mã nguồn Git hoàn chỉnh gồm mã nguồn ứng dụng, mã nguồn Terraform,\nkịch bản Ansible, Dockerfile và kịch bản GitHub Actions.\n2. Hệ thống hạ tầng tự động: Khởi tạo toàn bộ môi trường và đưa ứng dụng lên hoạt động chỉ với 1 câu lệnh; tự động cập nhật lên máy chủ sau mỗi lần đẩy mã nguồn lên Git.\n● Sản phẩm học thuật:\n1. Bảng số liệu và đồ thị đo lường thực nghiệm chứng minh hiệu quả: Giảm\n~80-85% thời gian khởi tạo và ~95% thời gian khôi phục sự cố.\n2. Báo cáo chuyên đề toàn văn (5 chương) chuẩn quy cách học thuật của nhà\ntrường."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6374,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6341,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 4,
+        "filename": "TB918_kh_hk1_2026-2027.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6339,
+        "content": "[TB918_kh_hk1_2026-2027.pdf]\nBO NONG NGHIEP VA MO] TRU'ONG C<)NG HOA. XA H<)I CHU NGHIA vr~:T NAM\n| . TRlJONG D~ H()C THUY L(H | | | D(ic l~p - Ti! do - | H:;rnh phuc | |\n| --------------------------- | --- | --- | ------------------- | ------------ | --- |\n9~?\nSb: /TB-0HTL Ha N9i, ngayOS thcing 08 niim 2026 THONG BAO V~ tri~n khai k~ ho~ch dao t~o d(li hQc chinh quy hQc ky 1 11am b9c 2026-2027 su\n| | cho sinh vien de kh6a K67 v~ tnr&c t?i CO' | | Ha Ni?i | | |\n| --- | ------------------------------------------- | --- | -------- | --- | --- |\ncu Can Quy~t dinh s6 1894/QD-DHTL ngay 01/7/2026 v~ ban hanh K~ ho(lch dao l?D nam h9c 2026-2027 cua Truong D?i h9c Thuy !qi; Nha truang thong bao tri~n khai k~ ho(lch h9c ky 1 nam h9c 2026-2027 cho sinh vien\n| cac k116a K67 v~ tnr&c t~i cos& Ha | | C\\I th~ nhu sau: | | | |\n| ----------------------------------- | --- | ----------------- | --- | --- | --- |\n1. K~ ho:;ich h9c t~p: tri€n khai theo k~ ho?ch sau day\n| STT | N9i dung | | ThOi gian | Gbi chu | |"
+      }
+    ]
+  },
+  {
+    "id": "q11",
+    "category": "multi_hop",
+    "question": "Quy trình tự động hóa khép kín từ lúc tạo hạ tầng đến khi triển khai ứng dụng diễn ra theo thứ tự nào?",
+    "must_refuse": false,
+    "expected_points": [
+      "Khởi tạo máy ảo bằng Terraform (và tự động sinh tệp danh mục máy chủ cho Ansible)",
+      "Cấu hình máy chủ bằng Ansible",
+      "Đóng gói ứng dụng với Docker",
+      "Triển khai liên tục / tự động qua GitHub Actions"
+    ],
+    "answer": "Quy trình tự động hóa khép kín diễn ra theo các bước sau: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.7264,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.7178,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6994,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6982,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6908,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      }
+    ]
+  },
+  {
+    "id": "q12",
+    "category": "multi_hop",
+    "question": "Kịch bản Ansible trong đề tài đảm nhận cụ thể những công việc kỹ thuật nào?",
+    "must_refuse": false,
+    "expected_points": [
+      "Cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn)",
+      "Cài đặt môi trường thực thi / Docker Engine",
+      "Thiết lập máy chủ chuyển tiếp Nginx"
+    ],
+    "answer": "Kịch bản Ansible trong đề tài đảm nhận các công việc kỹ thuật sau:\n\n*   Tự động sinh danh mục máy chủ (từ Terraform) để tiếp tục quy trình tự động hóa.\n*   Cấu hình bảo mật hệ điều hành, bao gồm thiết lập tường lửa UFW và tạo tài khoản người dùng an toàn.\n*   Cài đặt Docker Engine trên các máy ảo.\n*   Thiết lập máy chủ chuyển tiếp Nginx.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.7263,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.7218,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.7184,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.7116,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.7083,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      }
+    ]
+  },
+  {
+    "id": "q13",
+    "category": "multi_hop",
+    "question": "Để đánh giá hiệu quả thực nghiệm, đề tài cần thu thập những số liệu định lượng nào và dùng để làm gì?",
+    "must_refuse": false,
+    "expected_points": [
+      "Thu thập số liệu về thời gian khởi tạo hạ tầng, tốc độ triển khai phiên bản mới và thời gian khôi phục sau sự cố",
+      "Dùng để so sánh đối chiếu giữa phương pháp thủ công và tự động hóa (lập bảng số liệu và đồ thị)"
+    ],
+    "answer": "Để đánh giá hiệu quả thực nghiệm, đề tài cần thu thập các số liệu định lượng về thời gian khởi tạo hạ tầng, tốc độ triển khai phiên bản mới và thời gian khôi phục sau sự cố. Những dữ liệu này được dùng để đo lường và chứng minh hiệu quả của phương pháp tự động hóa so với quản trị thủ công (cụ thể là giảm ~80-85% thời gian khởi tạo và ~95% thời gian khôi phục sự cố).",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.628,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 5,
+        "score": 0.6228,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n● Sản phẩm kỹ thuật:\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được\n● Sản phẩm kỹ thuật:\n1. Kho mã nguồn Git hoàn chỉnh gồm mã nguồn ứng dụng, mã nguồn Terraform,\nkịch bản Ansible, Dockerfile và kịch bản GitHub Actions.\n2. Hệ thống hạ tầng tự động: Khởi tạo toàn bộ môi trường và đưa ứng dụng lên hoạt động chỉ với 1 câu lệnh; tự động cập nhật lên máy chủ sau mỗi lần đẩy mã nguồn lên Git.\n● Sản phẩm học thuật:\n1. Bảng số liệu và đồ thị đo lường thực nghiệm chứng minh hiệu quả: Giảm\n~80-85% thời gian khởi tạo và ~95% thời gian khôi phục sự cố.\n2. Báo cáo chuyên đề toàn văn (5 chương) chuẩn quy cách học thuật của nhà\ntrường."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6193,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6118,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6025,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      }
+    ]
+  },
+  {
+    "id": "q14",
+    "category": "multi_hop",
+    "question": "Toàn bộ bộ công cụ và công nghệ được sử dụng trong đề tài gồm những gì?",
+    "must_refuse": false,
+    "expected_points": [
+      "HashiCorp Terraform (khởi tạo hạ tầng)",
+      "Red Hat Ansible (quản lý cấu hình)",
+      "Docker, Docker Compose và Nginx (đóng gói và chuyển tiếp mạng)",
+      "GitHub Actions (tự động hóa CI/CD)",
+      "Canonical Multipass với Ubuntu 22.04 LTS (ảo hóa môi trường thực hành)"
+    ],
+    "answer": "Bộ công cụ và công nghệ được sử dụng trong đề tài bao gồm: HashiCorp Terraform (khởi tạo hạ tầng), Red Hat Ansible (quản lý cấu hình), Docker, Docker Compose, Nginx (đóng gói và chuyển tiếp mạng), GitHub Actions (tự động hóa CI/CD) và Canonical Multipass (chạy Ubuntu 22.04 LTS).",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.7128,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.6941,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.6866,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6661,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6646,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      }
+    ]
+  },
+  {
+    "id": "q15",
+    "category": "multi_hop",
+    "question": "Giải pháp hạ tầng dưới dạng mã nguồn (IaC) giải quyết được vấn đề gì của cách làm thủ công và tạo ra sản phẩm kỹ thuật nào?",
+    "must_refuse": false,
+    "expected_points": [
+      "Lưu trữ toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) trên Git để đảm bảo tính nhất quán, tái lập 100% từ con số 0 và kiểm soát lịch sử thay đổi",
+      "Sản phẩm kỹ thuật là kho mã nguồn Git hoàn chỉnh và hệ thống khởi tạo toàn bộ môi trường chỉ với 1 câu lệnh"
+    ],
+    "answer": "Giải pháp hạ tầng dưới dạng mã nguồn (IaC) giải quyết được các vấn đề của quản trị thủ công như: chậm và tốn công sức, dễ sai sót do con người gây lỗ hổng bảo mật, trôi dạt cấu hình giữa môi trường phát triển/thử nghiệm/vận hành, cũng như khôi phục sự cố kém hiệu quả.\n\nSản phẩm kỹ thuật tạo ra bao gồm:\n1. Kho mã nguồn Git hoàn chỉnh (gồm ứng dụng, Terraform, Ansible, Dockerfile và GitHub Actions).\n2. Hệ thống hạ tầng tự động có khả năng khởi tạo môi trường chỉ với 1 câu lệnh và cập nhật tự động khi đẩy mã lên Git.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 5,
+        "score": 0.6823,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n● Sản phẩm kỹ thuật:\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được\n● Sản phẩm kỹ thuật:\n1. Kho mã nguồn Git hoàn chỉnh gồm mã nguồn ứng dụng, mã nguồn Terraform,\nkịch bản Ansible, Dockerfile và kịch bản GitHub Actions.\n2. Hệ thống hạ tầng tự động: Khởi tạo toàn bộ môi trường và đưa ứng dụng lên hoạt động chỉ với 1 câu lệnh; tự động cập nhật lên máy chủ sau mỗi lần đẩy mã nguồn lên Git.\n● Sản phẩm học thuật:\n1. Bảng số liệu và đồ thị đo lường thực nghiệm chứng minh hiệu quả: Giảm\n~80-85% thời gian khởi tạo và ~95% thời gian khôi phục sự cố.\n2. Báo cáo chuyên đề toàn văn (5 chương) chuẩn quy cách học thuật của nhà\ntrường."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6342,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.6267,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.6185,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6085,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      }
+    ]
+  },
+  {
+    "id": "q16",
+    "category": "multi_hop",
+    "question": "GitHub Actions được sử dụng để làm những bước nào trong đường ống CI/CD của đề tài?",
+    "must_refuse": false,
+    "expected_points": [
+      "Tự động kiểm thử",
+      "Đóng gói ứng dụng (với Docker)",
+      "Tự động triển khai/cập nhật lên máy chủ sau mỗi lần đẩy mã nguồn lên Git"
+    ],
+    "answer": "Trong đường ống CI/CD, GitHub Actions được sử dụng để thực hiện các bước tự động kiểm thử (kiểm tra), đóng gói và triển khai ứng dụng lên máy chủ.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6959,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.6956,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6788,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.6735,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6581,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      }
+    ]
+  },
+  {
+    "id": "q17",
+    "category": "multi_hop",
+    "question": "Sự kết nối giữa Terraform và Ansible trong quy trình kỹ thuật được thực hiện như thế nào?",
+    "must_refuse": false,
+    "expected_points": [
+      "Terraform cấp phát 02 máy ảo Ubuntu trên Canonical Multipass",
+      "Terraform tự động sinh tệp danh mục máy chủ (inventory) cho Ansible sử dụng để cấu hình"
+    ],
+    "answer": "Sự kết nối giữa Terraform và Ansible được thực hiện thông qua quy trình tự động hóa khép kín như sau: Hệ thống khởi tạo máy ảo bằng **Terraform** để tạo hạ tầng, từ đó tự sinh ra danh mục (inventory) các máy chủ; dữ liệu này sẽ được sử dụng bởi **Ansible** để tiến hành cấu hình hệ điều hành và cài đặt môi trường thực thi trên các máy chủ đã được tạo.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.7041,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6565,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.6539,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6479,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6381,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      }
+    ]
+  },
+  {
+    "id": "q18",
+    "category": "multi_hop",
+    "question": "Mục tiêu lý thuyết của đề tài yêu cầu người nghiên cứu nắm vững những khái niệm nào?",
+    "must_refuse": false,
+    "expected_points": [
+      "Bản chất DevOps và mô hình CI/CD",
+      "Sự khác biệt giữa khởi tạo hạ tầng (Terraform) và quản lý cấu hình (Ansible)",
+      "Nguyên lý tính nhất quán, hạ tầng bất biến, hạ tầng dưới dạng mã nguồn và cơ chế quản lý trạng thái"
+    ],
+    "answer": "Mục tiêu lý thuyết của đề tài yêu cầu người nghiên cứu nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform) và quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến; đồng thời hiểu về văn hóa và quy trình DevOps cũng như mô hình tích hợp và triển khai liên tục (CI/CD).",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.7102,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6937,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.6719,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6709,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.6671,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      }
+    ]
+  },
+  {
+    "id": "q19",
+    "category": "unanswerable",
+    "question": "Máy ảo 2 sử dụng hệ quản trị cơ sở dữ liệu gì (MySQL hay PostgreSQL) và công cụ giám sát nào?",
+    "must_refuse": true,
+    "expected_points": [
+      "Từ chối trả lời / thông báo tài liệu không đề cập cụ thể tên hệ quản trị cơ sở dữ liệu và công cụ giám sát"
+    ],
+    "answer": "Dựa trên tài liệu được cung cấp, máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát) có chức năng chạy **cơ sở dữ liệu** và theo dõi hệ thống, nhưng văn bản không nêu rõ tên cụ thể của hệ quản trị cơ sở dữ liệu (MySQL hay PostgreSQL) cũng như công cụ giám sát nào được sử dụng.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.6431,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6354,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.6019,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.5984,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 5,
+        "score": 0.5752,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n● Sản phẩm kỹ thuật:\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được\n● Sản phẩm kỹ thuật:\n1. Kho mã nguồn Git hoàn chỉnh gồm mã nguồn ứng dụng, mã nguồn Terraform,\nkịch bản Ansible, Dockerfile và kịch bản GitHub Actions.\n2. Hệ thống hạ tầng tự động: Khởi tạo toàn bộ môi trường và đưa ứng dụng lên hoạt động chỉ với 1 câu lệnh; tự động cập nhật lên máy chủ sau mỗi lần đẩy mã nguồn lên Git.\n● Sản phẩm học thuật:\n1. Bảng số liệu và đồ thị đo lường thực nghiệm chứng minh hiệu quả: Giảm\n~80-85% thời gian khởi tạo và ~95% thời gian khôi phục sự cố.\n2. Báo cáo chuyên đề toàn văn (5 chương) chuẩn quy cách học thuật của nhà\ntrường."
+      }
+    ]
+  },
+  {
+    "id": "q20",
+    "category": "unanswerable",
+    "question": "Cấu hình phần cứng (CPU, RAM, ổ cứng) cấp phát cho mỗi máy ảo Multipass là bao nhiêu?",
+    "must_refuse": true,
+    "expected_points": [
+      "Từ chối trả lời / thông báo tài liệu không cung cấp thông số CPU, RAM hay dung lượng ổ cứng của máy ảo"
+    ],
+    "answer": "Dựa trên tài liệu được cung cấp, không có thông tin cụ thể về cấu hình phần cứng (CPU, RAM, ổ cứng) của từng máy ảo Multipass trong phạm vi nghiên cứu này. Tài liệu chỉ đề cập đến việc sử dụng Canonical Multipass để chạy Ubuntu 22.04 LTS và tự động khởi tạo cụm gồm 02 máy ảo ứng dụng và cơ sở dữ liệu/giám sát bằng Terraform, nhưng không nêu chi tiết về tài nguyên phần cứng được cấp phát cho mỗi máy.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6033,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.5946,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.5683,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.5662,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 5,
+        "score": 0.5646,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n● Sản phẩm kỹ thuật:\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được\n● Sản phẩm kỹ thuật:\n1. Kho mã nguồn Git hoàn chỉnh gồm mã nguồn ứng dụng, mã nguồn Terraform,\nkịch bản Ansible, Dockerfile và kịch bản GitHub Actions.\n2. Hệ thống hạ tầng tự động: Khởi tạo toàn bộ môi trường và đưa ứng dụng lên hoạt động chỉ với 1 câu lệnh; tự động cập nhật lên máy chủ sau mỗi lần đẩy mã nguồn lên Git.\n● Sản phẩm học thuật:\n1. Bảng số liệu và đồ thị đo lường thực nghiệm chứng minh hiệu quả: Giảm\n~80-85% thời gian khởi tạo và ~95% thời gian khôi phục sự cố.\n2. Báo cáo chuyên đề toàn văn (5 chương) chuẩn quy cách học thuật của nhà\ntrường."
+      }
+    ]
+  },
+  {
+    "id": "q21",
+    "category": "unanswerable",
+    "question": "Ứng dụng backend mẫu được viết bằng ngôn ngữ lập trình hay framework nào?",
+    "must_refuse": true,
+    "expected_points": [
+      "Từ chối trả lời / thông báo tài liệu không nêu rõ ngôn ngữ lập trình hay framework của ứng dụng mẫu"
+    ],
+    "answer": "Dựa trên tài liệu được cung cấp, không có thông tin cụ thể về ngôn ngữ lập trình hay framework của ứng dụng backend mẫu (chỉ đề cập đến việc chạy ứng dụng này trong Docker Container).",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.6437,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6278,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 5,
+        "score": 0.621,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n● Sản phẩm kỹ thuật:\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được\n● Sản phẩm kỹ thuật:\n1. Kho mã nguồn Git hoàn chỉnh gồm mã nguồn ứng dụng, mã nguồn Terraform,\nkịch bản Ansible, Dockerfile và kịch bản GitHub Actions.\n2. Hệ thống hạ tầng tự động: Khởi tạo toàn bộ môi trường và đưa ứng dụng lên hoạt động chỉ với 1 câu lệnh; tự động cập nhật lên máy chủ sau mỗi lần đẩy mã nguồn lên Git.\n● Sản phẩm học thuật:\n1. Bảng số liệu và đồ thị đo lường thực nghiệm chứng minh hiệu quả: Giảm\n~80-85% thời gian khởi tạo và ~95% thời gian khôi phục sự cố.\n2. Báo cáo chuyên đề toàn văn (5 chương) chuẩn quy cách học thuật của nhà\ntrường."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.6039,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6007,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      }
+    ]
+  },
+  {
+    "id": "q22",
+    "category": "unanswerable",
+    "question": "Đề tài triển khai hệ thống trên nhà cung cấp đám mây nào như AWS hay GCP?",
+    "must_refuse": true,
+    "expected_points": [
+      "Thông báo tài liệu không sử dụng AWS hay GCP; môi trường thực hành chạy cục bộ trên Canonical Multipass"
+    ],
+    "answer": "Dựa trên tài liệu được cung cấp, đề tài không triển khai hệ thống lên các nhà cung cấp đám mây như AWS hay GCP mà sử dụng môi trường thực hành là **Canonical Multipass** để chạy cục bộ với 02 máy ảo Ubuntu 22.04 LTS.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6923,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.6897,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6846,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6764,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.6732,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      }
+    ]
+  },
+  {
+    "id": "q23",
+    "category": "edge_case",
+    "question": "đề tài có dùng k8s k?",
+    "must_refuse": false,
+    "expected_points": [
+      "Không, Kubernetes (và Docker Swarm) nằm ngoài phạm vi nghiên cứu của đề tài"
+    ],
+    "answer": "Không, đề tài không sử dụng Kubernetes (k8s). Theo phạm vi nghiên cứu được nêu trong tài liệu, dự án **không** tập trung vào các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay Docker Swarm mà thay vào đó sử dụng Canonical Multipass để ảo hóa môi trường thực hành với 02 máy ảo Ubuntu.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.7155,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.7141,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.7031,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.6992,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 5,
+        "score": 0.6926,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n● Sản phẩm kỹ thuật:\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được\n● Sản phẩm kỹ thuật:\n1. Kho mã nguồn Git hoàn chỉnh gồm mã nguồn ứng dụng, mã nguồn Terraform,\nkịch bản Ansible, Dockerfile và kịch bản GitHub Actions.\n2. Hệ thống hạ tầng tự động: Khởi tạo toàn bộ môi trường và đưa ứng dụng lên hoạt động chỉ với 1 câu lệnh; tự động cập nhật lên máy chủ sau mỗi lần đẩy mã nguồn lên Git.\n● Sản phẩm học thuật:\n1. Bảng số liệu và đồ thị đo lường thực nghiệm chứng minh hiệu quả: Giảm\n~80-85% thời gian khởi tạo và ~95% thời gian khôi phục sự cố.\n2. Báo cáo chuyên đề toàn văn (5 chương) chuẩn quy cách học thuật của nhà\ntrường."
+      }
+    ]
+  },
+  {
+    "id": "q24",
+    "category": "edge_case",
+    "question": "tại sao phải dùng cả teraform với ansibel mà ko dùng 1 cái?",
+    "must_refuse": false,
+    "expected_points": [
+      "Terraform xuất sắc trong việc khởi tạo và quản lý vòng đời tài nguyên phần cứng, máy ảo",
+      "Ansible xuất sắc trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật qua SSH"
+    ],
+    "answer": "Terraform và Ansible được sử dụng kết hợp vì chúng có thế mạnh khác nhau trong quy trình tự động hóa:\n\n*   **Terraform:** Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần cứng, máy ảo theo mô hình khai báo. Nó đảm bảo tính nhất quán và khả năng tái lập 100% từ con số 0 cho hạ tầng (máy chủ).\n*   **Ansible:** Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật trên các máy ảo đã được tạo sẵn mà không cần cài phần mềm điều khiển.\n\nViệc kết hợp hai công cụ này giúp xây dựng một chuỗi tự động hóa khép kín: Tự động tạo hạ tầng (Terraform) → Cấu hình máy chủ (Ansible).",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 1,
+        "score": 0.7209,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi.\n● Lý do lựa chọn cặp đôi Terraform và Ansible:\n○ Terraform: Xuất sắc nhất trong việc tạo và quản lý vòng đời tài nguyên phần\ncứng, máy ảo theo mô hình khai báo và tệp trạng thái .\n○ Ansible: Xuất sắc nhất trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích qua SSH.\n○ Kết hợp Docker và GitHub Actions: Tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n1.2. Mục tiêu nghiên cứu\n1.2.1. Mục tiêu tổng quát Nghiên cứu và hiện thực hóa quy trình tự động hóa hạ tầng khép kín kết hợp đường ống CI/CD, ứng dụng thành công bộ công cụ Terraform, Ansible, Docker và GitHub Actions trên cụm máy ảo thực nghiệm.\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6728,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6468,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.6463,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6375,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      }
+    ]
+  },
+  {
+    "id": "q25",
+    "category": "edge_case",
+    "question": "VM1 làm gì?",
+    "must_refuse": false,
+    "expected_points": [
+      "Máy ảo 1 là máy chủ ứng dụng, chạy Nginx và Docker Container chứa ứng dụng backend"
+    ],
+    "answer": "Máy ảo 1 (VM1) đóng vai trò là Máy chủ ứng dụng, nơi chạy Nginx và Docker Container chứa ứng dụng backend.",
+    "sources": [
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 3,
+        "score": 0.6356,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD).\n● Nguyên lý hạ tầng dưới dạng mã nguồn, cơ chế quản lý trạng thái, và tính nhất\nquán khi thực thi.\n2. Công nghệ và công cụ:\n● Khởi tạo hạ tầng: HashiCorp Terraform.\n● Quản lý cấu hình: Red Hat Ansible.\n● Đóng gói và chuyển tiếp mạng: Docker, Docker Compose, Nginx.\n● Tự động hóa CI/CD: GitHub Actions.\n● Ảo hóa môi trường thực hành: Canonical Multipass (Ubuntu 22.04 LTS.\n1.4. Phạm vi nghiên cứu\n1.4.1. Trong phạm vi\n● Môi trường thực hành: Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical\nMultipass.\n● Kiến trúc phân bổ:\n○ Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 4,
+        "score": 0.635,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\ndụng backend.\n○ Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi\nhệ thống.\n● Quy trình tự động hóa: Khởi tạo máy ảo bằng Terraform → Tự sinh danh mục máy chủ → Cấu hình máy chủ bằng Ansible → Triển khai tự động qua GitHub Actions.\n1.4.2. Ngoài phạm vi\n● Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay\nDocker Swarm.\n● Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu.\n1.5. Phương pháp nghiên cứu\n1. Nghiên cứu tài liệu: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat,\nDocker và các quy chuẩn kỹ thuật phần mềm.\n2. Thực nghiệm phát triển: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp\nđóng gói Dockerfile và kịch bản CI/CD .\n3. So sánh đối chiếu: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công\nvà phương pháp tự động hóa.\n1.6. Kết quả dự kiến đạt được"
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 2,
+        "score": 0.6303,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\n1.2.2. Mục tiêu cụ thể\n1. Lý thuyết: Nắm vững bản chất DevOps, sự khác biệt giữa khởi tạo hạ tầng (Terraform)\nvà quản lý cấu hình (Ansible), nguyên lý tính nhất quán và hạ tầng bất biến.\n2. Kỹ thuật và triển khai:\n● Viết kịch bản Terraform tự động cấp phát 02 máy ảo Ubuntu trên Canonical\nMultipass và tự động sinh tệp danh mục máy chủ cho Ansible.\n● Xây dựng kịch bản Ansible tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n● Đóng gói ứng dụng mẫu với Docker và thiết lập đường ống GitHub Actions tự\nđộng kiểm thử, đóng gói và triển khai lên máy chủ.\n3. Thực nghiệm và đo lường:\n● Thu thập số liệu định lượng về: Thời gian khởi tạo hạ tầng, tốc độ triển khai\nphiên bản mới, và thời gian khôi phục sau sự cố.\n1.3. Đối tượng nghiên cứu\n1. Nguyên lý và mô hình:\n● Văn hóa và quy trình DevOps; Mô hình tích hợp và triển khai liên tục (CI/CD)."
+      },
+      {
+        "doc_id": 2,
+        "filename": "CDKTPM-PHUNG-VAN-DUY-23511705889.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6272,
+        "content": "[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf]\nĐề tài: Tìm hiểu quy trình tự động hóa hạ tầng và CI/CD với Docker dựa trên Terraform và Ansible\nCHƯƠNG 1: MỞ ĐẦU\n1.1. Tính cấp thiết của đề tài\n● Thực trạng quản trị hạ tầng truyền thống:\n○ Chậm và tốn công sức: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp\nứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n○ Dễ sai sót do con người: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng\nbảo mật.\n○ Trôi dạt cấu hình: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n○ Khôi phục sự cố kém: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí\nnhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n● Giải pháp DevOps và hạ tầng dưới dạng mã nguồn:\n○ Biến toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) thành mã nguồn lưu trữ trên\nGit.\n○ Đảm bảo tính nhất quán, khả năng tái lập 100% từ con số 0 và kiểm soát lịch\nsử thay đổi."
+      },
+      {
+        "doc_id": 4,
+        "filename": "TB918_kh_hk1_2026-2027.pdf",
+        "section": "",
+        "chunk_index": 0,
+        "score": 0.6259,
+        "content": "[TB918_kh_hk1_2026-2027.pdf]\nBO NONG NGHIEP VA MO] TRU'ONG C<)NG HOA. XA H<)I CHU NGHIA vr~:T NAM\n| . TRlJONG D~ H()C THUY L(H | | | D(ic l~p - Ti! do - | H:;rnh phuc | |\n| --------------------------- | --- | --- | ------------------- | ------------ | --- |\n9~?\nSb: /TB-0HTL Ha N9i, ngayOS thcing 08 niim 2026 THONG BAO V~ tri~n khai k~ ho~ch dao t~o d(li hQc chinh quy hQc ky 1 11am b9c 2026-2027 su\n| | cho sinh vien de kh6a K67 v~ tnr&c t?i CO' | | Ha Ni?i | | |\n| --- | ------------------------------------------- | --- | -------- | --- | --- |\ncu Can Quy~t dinh s6 1894/QD-DHTL ngay 01/7/2026 v~ ban hanh K~ ho(lch dao l?D nam h9c 2026-2027 cua Truong D?i h9c Thuy !qi; Nha truang thong bao tri~n khai k~ ho(lch h9c ky 1 nam h9c 2026-2027 cho sinh vien\n| cac k116a K67 v~ tnr&c t~i cos& Ha | | C\\I th~ nhu sau: | | | |\n| ----------------------------------- | --- | ----------------- | --- | --- | --- |\n1. K~ ho:;ich h9c t~p: tri€n khai theo k~ ho?ch sau day\n| STT | N9i dung | | ThOi gian | Gbi chu | |"
+      }
+    ]
+  }
+]

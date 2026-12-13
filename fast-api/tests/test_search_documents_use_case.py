@@ -24,9 +24,7 @@ from app.main import app
 
 class FakeEmbeddingModel(AbstractEmbeddingModel):
   def __init__(self, query_vector: list[float] | None = None):
-    self._query_vector = (
-      query_vector if query_vector is not None else [0.1, 0.2, 0.3]
-    )
+    self._query_vector = query_vector if query_vector is not None else [0.1, 0.2, 0.3]
     self.query_calls: list[str] = []
 
   @property
@@ -183,9 +181,7 @@ class TestSearchDocumentsUseCase(unittest.TestCase):
     fake_use_case = SearchDocumentsUseCase(
       FakeEmbeddingModel(), FakeVectorStore(results)
     )
-    app.dependency_overrides[get_search_documents_use_case] = (
-      lambda: fake_use_case
-    )
+    app.dependency_overrides[get_search_documents_use_case] = lambda: fake_use_case
     try:
       client = TestClient(app)
 

@@ -2,6 +2,7 @@ from google import genai
 from google.genai import types
 from app.application.abstractions.embedding_model import AbstractEmbeddingModel
 
+
 class GeminiEmbeddingModel(AbstractEmbeddingModel):
   def __init__(
     self,

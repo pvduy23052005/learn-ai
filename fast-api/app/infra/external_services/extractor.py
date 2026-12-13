@@ -26,8 +26,6 @@ class MarkItDownExtractor(AbstractFileExtractor):
         f"Định dạng file '{extension or 'không rõ'}' chưa được hỗ trợ"
       ) from error
     except Exception as error:
-      raise BadRequestError(
-        f"Không thể đọc nội dung file '{filename}'"
-      ) from error
+      raise BadRequestError(f"Không thể đọc nội dung file '{filename}'") from error
 
     return result.text_content or ""

@@ -61,6 +61,7 @@ def get_qdrant_client() -> QdrantClient:
     _qdrant_client = create_qdrant_client()
   return _qdrant_client
 
+
 def get_postgres_engine() -> Engine:
   global _postgres_engine
   if _postgres_engine is None:

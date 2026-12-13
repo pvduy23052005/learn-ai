@@ -30,7 +30,10 @@ ASK_DOCUMENTS_SYSTEM_INSTRUCTION: str = (
   "hãy giới thiệu ngắn gọn rằng bạn hỗ trợ tra cứu và giải đáp dựa trên tài liệu đã tải lên, "
   "KHÔNG cố ghép nội dung ngẫu nhiên trong <context>.\n"
   "7. Không suy diễn, không bịa thông tin ngoài <context>. Nếu <context> không đủ "
-  "thông tin để trả lời, hãy nói rõ là không tìm thấy thông tin phù hợp."
+  "thông tin để trả lời, hãy nói rõ là không tìm thấy thông tin phù hợp.\n"
+  "8. Tổng hợp đầy đủ tên công cụ, thông số và chi tiết kỹ thuật từ tất cả các "
+  "đoạn liên quan trong <context>; đối chiếu kỹ từng bước trong chuỗi quy trình "
+  "để KHÔNG gán nhầm chức năng của công cụ này sang công cụ khác."
 )
 
 ASK_DOCUMENTS_REMINDER: str = (
@@ -40,7 +43,6 @@ ASK_DOCUMENTS_REMINDER: str = (
 
 
 class AskDocumentsPromptBuilder(AbstractAskPromptBuilder):
-
   def build(
     self,
     question: str,

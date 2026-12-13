@@ -38,9 +38,7 @@ class LangChainTextChunker(AbstractTextChunker):
     pieces: list[TextSplitPiece] = []
     for doc in split_docs:
       header_parts = [
-        doc.metadata[key]
-        for key in ("h1", "h2", "h3")
-        if doc.metadata.get(key)
+        doc.metadata[key] for key in ("h1", "h2", "h3") if doc.metadata.get(key)
       ]
       cleaned_piece = "\n".join(
         line.rstrip() for line in doc.page_content.splitlines()
@@ -54,15 +52,12 @@ class LangChainTextChunker(AbstractTextChunker):
 
     return self._fix_hanging_headings(pieces)
 
-  def _fix_hanging_headings(
-    self, pieces: list[TextSplitPiece]
-  ) -> list[TextSplitPiece]:
+  def _fix_hanging_headings(self, pieces: list[TextSplitPiece]) -> list[TextSplitPiece]:
     if len(pieces) <= 1:
       return pieces
 
     mutable = [
-      TextSplitPiece(content=piece.content, header=piece.header)
-      for piece in pieces
+      TextSplitPiece(content=piece.content, header=piece.header) for piece in pieces
     ]
     index = 0
     while index < len(mutable) - 1:

@@ -76,9 +76,7 @@ class AskDocumentsRequest(_RetrievalFilterRequest):
   question: str = Field(
     ..., min_length=1, max_length=2000, description="Câu hỏi về tài liệu"
   )
-  min_score: float | None = Field(
-    default=DEFAULT_ASK_MIN_SCORE, ge=0.0, le=1.0
-  )
+  min_score: float | None = Field(default=DEFAULT_ASK_MIN_SCORE, ge=0.0, le=1.0)
 
 
 class DocumentSummaryResponse(BaseModel):

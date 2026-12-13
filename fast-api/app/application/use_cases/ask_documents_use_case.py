@@ -125,6 +125,5 @@ class AskDocumentsUseCase:
   def _is_small_talk_or_capability_question(self, question: str) -> bool:
     normalized: str = " ".join(question.split())
     return bool(
-      _GREETING_PATTERN.match(normalized)
-      or _CAPABILITY_PATTERN.match(normalized)
+      _GREETING_PATTERN.match(normalized) or _CAPABILITY_PATTERN.match(normalized)
     )

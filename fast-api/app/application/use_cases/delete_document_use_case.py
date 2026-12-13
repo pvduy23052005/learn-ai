@@ -16,7 +16,6 @@ class DeleteDocumentOutput:
 
 
 class DeleteDocumentUseCase:
-
   def __init__(
     self,
     document_repository: AbstractDocumentRepository,
@@ -29,9 +28,7 @@ class DeleteDocumentUseCase:
     if doc_id < 1:
       raise BadRequestError("doc_id phải lớn hơn hoặc bằng 1")
 
-    existing_document: Document | None = self.document_repository.get_by_id(
-      doc_id
-    )
+    existing_document: Document | None = self.document_repository.get_by_id(doc_id)
     if existing_document is None:
       raise NotFoundError(f"Không tìm thấy tài liệu với id={doc_id}")
 

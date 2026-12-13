@@ -4,8 +4,8 @@ from app.application.abstractions.document_repository import (
 from app.domain.document import Document
 from app.domain.exceptions import BadRequestError, NotFoundError
 
-class GetDocumentUseCase:
 
+class GetDocumentUseCase:
   def __init__(self, document_repository: AbstractDocumentRepository):
     self.document_repository = document_repository
 

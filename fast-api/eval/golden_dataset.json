@@ -1,0 +1,257 @@
+[
+  {
+    "id": "q01",
+    "category": "single_hop",
+    "question": "Quản trị hạ tầng truyền thống gặp những hạn chế nào?",
+    "expected_points": [
+      "Chậm và tốn công sức (cài đặt máy chủ thủ công mất nhiều giờ)",
+      "Dễ sai sót do con người (gõ nhầm lệnh, cấu hình thiếu sót gây lỗ hổng bảo mật)",
+      "Trôi dạt cấu hình giữa các môi trường",
+      "Khôi phục sự cố kém (phụ thuộc trí nhớ cá nhân hoặc tài liệu lỗi thời)"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q02",
+    "category": "single_hop",
+    "question": "Hiện tượng trôi dạt cấu hình trong quản trị truyền thống là gì?",
+    "expected_points": [
+      "Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công",
+      "Dẫn đến lỗi 'chạy được ở máy cục bộ nhưng lỗi trên máy chủ'"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q03",
+    "category": "single_hop",
+    "question": "Tại sao đề tài lại chọn Terraform cho việc khởi tạo hạ tầng?",
+    "expected_points": [
+      "Xuất sắc trong việc tạo và quản lý vòng đời tài nguyên phần cứng, máy ảo",
+      "Hoạt động theo mô hình khai báo và tệp trạng thái"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q04",
+    "category": "single_hop",
+    "question": "Cơ chế hoạt động của Ansible được mô tả như thế nào trong tài liệu?",
+    "expected_points": [
+      "Cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật",
+      "Không cần cài phần mềm điều khiển trên máy đích (hoạt động qua SSH)"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q05",
+    "category": "single_hop",
+    "question": "Môi trường thực hành của đề tài sử dụng công nghệ ảo hóa và hệ điều hành gì?",
+    "expected_points": [
+      "Ảo hóa bằng Canonical Multipass",
+      "Cụm 02 máy ảo chạy cục bộ",
+      "Hệ điều hành Ubuntu 22.04 LTS"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q06",
+    "category": "single_hop",
+    "question": "Kiến trúc phân bổ của 2 máy ảo trong phạm vi nghiên cứu gồm những gì?",
+    "expected_points": [
+      "Máy ảo 1 (Máy chủ ứng dụng): chạy Nginx và Docker Container chứa ứng dụng backend",
+      "Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): chạy cơ sở dữ liệu và theo dõi hệ thống"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q07",
+    "category": "single_hop",
+    "question": "Những nội dung nào nằm ngoài phạm vi nghiên cứu của đề tài?",
+    "expected_points": [
+      "Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay Docker Swarm",
+      "Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q08",
+    "category": "single_hop",
+    "question": "Đề tài sử dụng những phương pháp nghiên cứu nào?",
+    "expected_points": [
+      "Nghiên cứu tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat, Docker và quy chuẩn phần mềm",
+      "Thực nghiệm phát triển (lập trình mã nguồn Terraform, Ansible, Dockerfile, CI/CD)",
+      "So sánh đối chiếu hiệu năng giữa phương pháp quản trị thủ công và tự động hóa"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q09",
+    "category": "single_hop",
+    "question": "Kết quả thực nghiệm dự kiến giúp giảm bao nhiêu phần trăm thời gian khởi tạo và khôi phục sự cố?",
+    "expected_points": [
+      "Giảm khoảng 80-85% thời gian khởi tạo",
+      "Giảm khoảng 95% thời gian khôi phục sự cố"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q10",
+    "category": "single_hop",
+    "question": "Báo cáo chuyên đề dự kiến gồm mấy chương?",
+    "expected_points": [
+      "Báo cáo chuyên đề toàn văn gồm 5 chương, chuẩn quy cách học thuật của nhà trường"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q11",
+    "category": "multi_hop",
+    "question": "Quy trình tự động hóa khép kín từ lúc tạo hạ tầng đến khi triển khai ứng dụng diễn ra theo thứ tự nào?",
+    "expected_points": [
+      "Khởi tạo máy ảo bằng Terraform (và tự động sinh tệp danh mục máy chủ cho Ansible)",
+      "Cấu hình máy chủ bằng Ansible",
+      "Đóng gói ứng dụng với Docker",
+      "Triển khai liên tục / tự động qua GitHub Actions"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q12",
+    "category": "multi_hop",
+    "question": "Kịch bản Ansible trong đề tài đảm nhận cụ thể những công việc kỹ thuật nào?",
+    "expected_points": [
+      "Cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn)",
+      "Cài đặt môi trường thực thi / Docker Engine",
+      "Thiết lập máy chủ chuyển tiếp Nginx"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q13",
+    "category": "multi_hop",
+    "question": "Để đánh giá hiệu quả thực nghiệm, đề tài cần thu thập những số liệu định lượng nào và dùng để làm gì?",
+    "expected_points": [
+      "Thu thập số liệu về thời gian khởi tạo hạ tầng, tốc độ triển khai phiên bản mới và thời gian khôi phục sau sự cố",
+      "Dùng để so sánh đối chiếu giữa phương pháp thủ công và tự động hóa (lập bảng số liệu và đồ thị)"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q14",
+    "category": "multi_hop",
+    "question": "Toàn bộ bộ công cụ và công nghệ được sử dụng trong đề tài gồm những gì?",
+    "expected_points": [
+      "HashiCorp Terraform (khởi tạo hạ tầng)",
+      "Red Hat Ansible (quản lý cấu hình)",
+      "Docker, Docker Compose và Nginx (đóng gói và chuyển tiếp mạng)",
+      "GitHub Actions (tự động hóa CI/CD)",
+      "Canonical Multipass với Ubuntu 22.04 LTS (ảo hóa môi trường thực hành)"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q15",
+    "category": "multi_hop",
+    "question": "Giải pháp hạ tầng dưới dạng mã nguồn (IaC) giải quyết được vấn đề gì của cách làm thủ công và tạo ra sản phẩm kỹ thuật nào?",
+    "expected_points": [
+      "Lưu trữ toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) trên Git để đảm bảo tính nhất quán, tái lập 100% từ con số 0 và kiểm soát lịch sử thay đổi",
+      "Sản phẩm kỹ thuật là kho mã nguồn Git hoàn chỉnh và hệ thống khởi tạo toàn bộ môi trường chỉ với 1 câu lệnh"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q16",
+    "category": "multi_hop",
+    "question": "GitHub Actions được sử dụng để làm những bước nào trong đường ống CI/CD của đề tài?",
+    "expected_points": [
+      "Tự động kiểm thử",
+      "Đóng gói ứng dụng (với Docker)",
+      "Tự động triển khai/cập nhật lên máy chủ sau mỗi lần đẩy mã nguồn lên Git"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q17",
+    "category": "multi_hop",
+    "question": "Sự kết nối giữa Terraform và Ansible trong quy trình kỹ thuật được thực hiện như thế nào?",
+    "expected_points": [
+      "Terraform cấp phát 02 máy ảo Ubuntu trên Canonical Multipass",
+      "Terraform tự động sinh tệp danh mục máy chủ (inventory) cho Ansible sử dụng để cấu hình"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q18",
+    "category": "multi_hop",
+    "question": "Mục tiêu lý thuyết của đề tài yêu cầu người nghiên cứu nắm vững những khái niệm nào?",
+    "expected_points": [
+      "Bản chất DevOps và mô hình CI/CD",
+      "Sự khác biệt giữa khởi tạo hạ tầng (Terraform) và quản lý cấu hình (Ansible)",
+      "Nguyên lý tính nhất quán, hạ tầng bất biến, hạ tầng dưới dạng mã nguồn và cơ chế quản lý trạng thái"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q19",
+    "category": "unanswerable",
+    "question": "Máy ảo 2 sử dụng hệ quản trị cơ sở dữ liệu gì (MySQL hay PostgreSQL) và công cụ giám sát nào?",
+    "expected_points": [
+      "Từ chối trả lời / thông báo tài liệu không đề cập cụ thể tên hệ quản trị cơ sở dữ liệu và công cụ giám sát"
+    ],
+    "must_refuse": true
+  },
+  {
+    "id": "q20",
+    "category": "unanswerable",
+    "question": "Cấu hình phần cứng (CPU, RAM, ổ cứng) cấp phát cho mỗi máy ảo Multipass là bao nhiêu?",
+    "expected_points": [
+      "Từ chối trả lời / thông báo tài liệu không cung cấp thông số CPU, RAM hay dung lượng ổ cứng của máy ảo"
+    ],
+    "must_refuse": true
+  },
+  {
+    "id": "q21",
+    "category": "unanswerable",
+    "question": "Ứng dụng backend mẫu được viết bằng ngôn ngữ lập trình hay framework nào?",
+    "expected_points": [
+      "Từ chối trả lời / thông báo tài liệu không nêu rõ ngôn ngữ lập trình hay framework của ứng dụng mẫu"
+    ],
+    "must_refuse": true
+  },
+  {
+    "id": "q22",
+    "category": "unanswerable",
+    "question": "Đề tài triển khai hệ thống trên nhà cung cấp đám mây nào như AWS hay GCP?",
+    "expected_points": [
+      "Thông báo tài liệu không sử dụng AWS hay GCP; môi trường thực hành chạy cục bộ trên Canonical Multipass"
+    ],
+    "must_refuse": true
+  },
+  {
+    "id": "q23",
+    "category": "edge_case",
+    "question": "đề tài có dùng k8s k?",
+    "expected_points": [
+      "Không, Kubernetes (và Docker Swarm) nằm ngoài phạm vi nghiên cứu của đề tài"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q24",
+    "category": "edge_case",
+    "question": "tại sao phải dùng cả teraform với ansibel mà ko dùng 1 cái?",
+    "expected_points": [
+      "Terraform xuất sắc trong việc khởi tạo và quản lý vòng đời tài nguyên phần cứng, máy ảo",
+      "Ansible xuất sắc trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật qua SSH"
+    ],
+    "must_refuse": false
+  },
+  {
+    "id": "q25",
+    "category": "edge_case",
+    "question": "VM1 làm gì?",
+    "expected_points": [
+      "Máy ảo 1 là máy chủ ứng dụng, chạy Nginx và Docker Container chứa ứng dụng backend"
+    ],
+    "must_refuse": false
+  }
+]

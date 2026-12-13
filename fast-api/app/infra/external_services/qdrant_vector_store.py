@@ -115,9 +115,7 @@ class QdrantVectorStore(AbstractVectorStore):
     doc_id: int | None = None,
   ) -> list[VectorSearchResult]:
     query_filter = (
-      Filter(
-        must=[FieldCondition(key="doc_id", match=MatchValue(value=doc_id))]
-      )
+      Filter(must=[FieldCondition(key="doc_id", match=MatchValue(value=doc_id))])
       if doc_id is not None
       else None
     )

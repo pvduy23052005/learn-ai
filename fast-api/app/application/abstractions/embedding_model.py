@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+
 class AbstractEmbeddingModel(ABC):
   @property
   @abstractmethod

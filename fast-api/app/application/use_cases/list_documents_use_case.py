@@ -9,10 +9,12 @@ from app.domain.exceptions import BadRequestError
 _MIN_LIMIT: int = 1
 _MAX_LIMIT: int = 100
 
+
 @dataclass(frozen=True)
 class ListDocumentsInput:
   limit: int = 20
   offset: int = 0
+
 
 @dataclass(frozen=True)
 class ListDocumentsOutput:
@@ -21,7 +23,6 @@ class ListDocumentsOutput:
 
 
 class ListDocumentsUseCase:
-
   def __init__(self, document_repository: AbstractDocumentRepository):
     self.document_repository = document_repository
 
