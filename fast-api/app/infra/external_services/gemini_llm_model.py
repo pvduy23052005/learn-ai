@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Iterator
 
 from google import genai
 from google.genai import types
@@ -23,29 +24,23 @@ class GeminiLLMModel(AbstractLLMModel):
     self._model_name = model_name
     self._temperature = temperature
 
-  def generate_answer(
+  def stream_answer(
     self,
     system_instruction: str,
     prompt: str,
-  ) -> str:
+  ) -> Iterator[str]:
     config = types.GenerateContentConfig(
       system_instruction=system_instruction,
       temperature=self._temperature,
     )
-    response = self._client.models.generate_content(
+    has_text = False
+    for chunk in self._client.models.generate_content_stream(
       model=self._model_name,
       contents=prompt,
       config=config,
-    )
-    text: str = (response.text or "").strip()
-    if not text:
-      candidates = getattr(response, "candidates", None) or []
-      finish_reason = getattr(candidates[0], "finish_reason", None) if candidates else None
-      prompt_feedback = getattr(response, "prompt_feedback", None)
-      logger.warning(
-        "Gemini returned empty text (model=%s, finish_reason=%s, prompt_feedback=%s)",
-        self._model_name,
-        finish_reason,
-        prompt_feedback,
-      )
-    return text
+    ):
+      if text := (getattr(chunk, "text", None) or ""):
+        has_text = True
+        yield text
+    if not has_text:
+      logger.warning("Gemini stream returned no text (model=%s)", self._model_name)

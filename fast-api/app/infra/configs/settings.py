@@ -35,7 +35,7 @@ class Settings(BaseSettings):
   ollama_base_url: str = "http://localhost:11434"
   ollama_chat_model: str = "qwen3:4b"
   ollama_timeout: float = 120.0
-  ollama_think: bool | None = None
+  ollama_think: bool | None = False
 
 
 settings = Settings()

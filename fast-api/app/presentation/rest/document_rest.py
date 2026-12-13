@@ -1,11 +1,14 @@
+import logging
+from collections.abc import Iterator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Path, Query, UploadFile
+from fastapi.responses import StreamingResponse
 
 from app.application.use_cases.ask_documents_use_case import (
   AskDocumentsInput,
-  AskDocumentsOutput,
   AskDocumentsUseCase,
+  AskStreamSession,
 )
 from app.application.use_cases.chunk_text_use_case import ChunkTextUseCase
 from app.application.use_cases.delete_document_use_case import (
@@ -45,15 +48,22 @@ from app.infra.dependencies import (
 )
 from app.presentation.document_schema import (
   AskDocumentsRequest,
-  AskDocumentsResponse,
   DeleteDocumentResponse,
   DocumentDetailResponse,
   DocumentListResponse,
   DocumentResponse,
   SearchDocumentsRequest,
   SearchDocumentsResponse,
+  SearchResultItemResponse,
+)
+from app.presentation.rest.document_type import (
+  AskStreamDoneEvent,
+  AskStreamErrorEvent,
+  AskStreamSourcesEvent,
+  AskStreamTokenEvent,
 )
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/documents", tags=["Documents"])
 
 
@@ -118,26 +128,45 @@ def search_documents(
   }
 
 
-@router.post("/ask", response_model=AskDocumentsResponse, status_code=200)
-def ask_documents(
+@router.post("/ask/stream", status_code=200)
+def ask_documents_stream(
   body: AskDocumentsRequest,
   ask_use_case: Annotated[
     AskDocumentsUseCase, Depends(get_ask_documents_use_case)
   ],
-):
-  ask_input: AskDocumentsInput = AskDocumentsInput(
-    question=body.question,
-    limit=body.limit,
-    doc_id=body.doc_id,
-    min_score=body.min_score,
+) -> StreamingResponse:
+  session: AskStreamSession = ask_use_case.prepare_stream(
+    AskDocumentsInput(**body.model_dump())
   )
-  ask_output: AskDocumentsOutput = ask_use_case.execute(ask_input)
 
-  return {
-    "question": ask_output.question,
-    "answer": ask_output.answer,
-    "sources": ask_output.sources,
-  }
+  def event_stream() -> Iterator[str]:
+    yield AskStreamSourcesEvent(
+      question=session.question,
+      sources=[
+        SearchResultItemResponse.model_validate(item)
+        for item in session.sources
+      ],
+    ).to_sse()
+
+    tokens: list[str] = []
+    try:
+      for token in session.tokens:
+        tokens.append(token)
+        yield AskStreamTokenEvent(text=token).to_sse()
+
+      yield AskStreamDoneEvent(answer="".join(tokens).strip()).to_sse()
+    except Exception:
+      logger.exception("Error while streaming answer for /documents/ask/stream")
+      yield AskStreamErrorEvent(
+        error="InternalServerError",
+        message="Lỗi khi tạo câu trả lời, vui lòng thử lại sau",
+      ).to_sse()
+
+  return StreamingResponse(
+    event_stream(),
+    media_type="text/event-stream",
+    headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+  )
 
 
 @router.get("", response_model=DocumentListResponse, status_code=200)

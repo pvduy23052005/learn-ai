@@ -1,4 +1,5 @@
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from app.application.abstractions.ask_prompt_builder import (
@@ -50,14 +51,13 @@ class AskDocumentsInput:
 
 
 @dataclass(frozen=True)
-class AskDocumentsOutput:
+class AskStreamSession:
   question: str
-  answer: str
   sources: list[VectorSearchResult]
+  tokens: Iterator[str]
 
 
 class AskDocumentsUseCase:
-
   def __init__(
     self,
     search_use_case: SearchDocumentsUseCase,
@@ -68,16 +68,16 @@ class AskDocumentsUseCase:
     self.llm_model = llm_model
     self.prompt_builder = prompt_builder
 
-  def execute(self, ask_input: AskDocumentsInput) -> AskDocumentsOutput:
+  def prepare_stream(self, ask_input: AskDocumentsInput) -> AskStreamSession:
     cleaned_question: str = ask_input.question.strip()
     if not cleaned_question:
       raise BadRequestError("Câu hỏi không được để trống")
 
     if self._is_small_talk_or_capability_question(cleaned_question):
-      return AskDocumentsOutput(
+      return AskStreamSession(
         question=cleaned_question,
-        answer=_ASSISTANT_CAPABILITY_ANSWER,
         sources=[],
+        tokens=iter((_ASSISTANT_CAPABILITY_ANSWER,)),
       )
 
     search_output: SearchDocumentsOutput = self.search_use_case.execute(
@@ -90,29 +90,37 @@ class AskDocumentsUseCase:
     )
 
     if not search_output.results:
-      return AskDocumentsOutput(
+      return AskStreamSession(
         question=cleaned_question,
-        answer=_EMPTY_CONTEXT_ANSWER,
         sources=[],
+        tokens=iter((_EMPTY_CONTEXT_ANSWER,)),
       )
 
     built_prompt: BuiltAskPrompt = self.prompt_builder.build(
       question=cleaned_question,
       sources=search_output.results,
     )
-    answer: str = self.llm_model.generate_answer(
+    return AskStreamSession(
+      question=cleaned_question,
+      sources=search_output.results,
+      tokens=self._stream_llm(built_prompt),
+    )
+
+  def _stream_llm(self, built_prompt: BuiltAskPrompt) -> Iterator[str]:
+    started: bool = False
+    for token in self.llm_model.stream_answer(
       system_instruction=built_prompt.system_instruction,
       prompt=built_prompt.user_prompt,
-    ).strip()
+    ):
+      if not started:
+        token = token.lstrip()
+        if not token:
+          continue
+        started = True
+      yield token
 
-    if not answer:
+    if not started:
       raise ValueError("LLM không trả về nội dung câu trả lời")
-
-    return AskDocumentsOutput(
-      question=cleaned_question,
-      answer=answer,
-      sources=search_output.results,
-    )
 
   def _is_small_talk_or_capability_question(self, question: str) -> bool:
     normalized: str = " ".join(question.split())

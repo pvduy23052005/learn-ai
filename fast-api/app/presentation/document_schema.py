@@ -81,12 +81,6 @@ class AskDocumentsRequest(_RetrievalFilterRequest):
   )
 
 
-class AskDocumentsResponse(BaseModel):
-  question: str
-  answer: str
-  sources: list[SearchResultItemResponse]
-
-
 class DocumentSummaryResponse(BaseModel):
   model_config = ConfigDict(from_attributes=True)
 
