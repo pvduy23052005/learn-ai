@@ -1,11 +1,14 @@
 import unittest
+from dataclasses import replace
 from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
 from httpx import Headers
 from qdrant_client.http.exceptions import UnexpectedResponse
+from qdrant_client.models import Fusion, FusionQuery
 
 from app.application.abstractions.embedding_model import AbstractEmbeddingModel
+from app.application.abstractions.reranker import AbstractReranker
 from app.application.abstractions.vector_store import (
   AbstractVectorStore,
   VectorSearchResult,
@@ -18,7 +21,13 @@ from app.application.use_cases.search_documents_use_case import (
 from app.domain.document import DocumentChunk
 from app.domain.exceptions import BadRequestError
 from app.infra.dependencies import get_search_documents_use_case
-from app.infra.external_services.qdrant_vector_store import QdrantVectorStore
+from app.infra.external_services.bge_reranker import BgeReranker
+from app.infra.external_services.qdrant_vector_store import (
+  DENSE_VECTOR_NAME,
+  SPARSE_VECTOR_NAME,
+  QdrantVectorStore,
+  encode_sparse_text,
+)
 from app.main import app
 
 
@@ -42,7 +51,7 @@ class FakeEmbeddingModel(AbstractEmbeddingModel):
 class FakeVectorStore(AbstractVectorStore):
   def __init__(self, results: list[VectorSearchResult] | None = None):
     self._results = results or []
-    self.search_calls: list[tuple[list[float], int, int | None]] = []
+    self.search_calls: list[tuple[list[float], int, int | None, str | None]] = []
 
   def ensure_collection(self, vector_size: int) -> None:
     return None
@@ -65,8 +74,9 @@ class FakeVectorStore(AbstractVectorStore):
     query_vector: list[float],
     limit: int = 5,
     doc_id: int | None = None,
+    query_text: str | None = None,
   ) -> list[VectorSearchResult]:
-    self.search_calls.append((query_vector, limit, doc_id))
+    self.search_calls.append((query_vector, limit, doc_id, query_text))
     return list(self._results)
 
 
@@ -106,7 +116,7 @@ class TestSearchDocumentsUseCase(unittest.TestCase):
     self.assertEqual(output.total_results, 2)
     self.assertEqual(output.results, expected_results)
     self.assertEqual(embedding_model.query_calls, ["cách cài đặt"])
-    self.assertEqual(vector_store.search_calls, [([0.5, 0.6], 10, 2)])
+    self.assertEqual(vector_store.search_calls, [([0.5, 0.6], 10, 2, "cách cài đặt")])
 
   def test_search_filters_by_min_score(self) -> None:
     results: list[VectorSearchResult] = [
@@ -173,6 +183,84 @@ class TestSearchDocumentsUseCase(unittest.TestCase):
 
     with self.assertRaises(UnexpectedResponse):
       store.search(query_vector=[0.1, 0.2])
+
+  def test_qdrant_search_uses_hybrid_rrf_when_query_text_provided(self) -> None:
+    mock_client = MagicMock()
+    mock_client.query_points.return_value = MagicMock(points=[])
+    store = QdrantVectorStore(client=mock_client, collection_name="documents")
+
+    store.search(query_vector=[0.1, 0.2], limit=5, query_text="Terraform UFW")
+
+    mock_client.query_points.assert_called_once()
+    kwargs = mock_client.query_points.call_args.kwargs
+    self.assertEqual(kwargs["query"], FusionQuery(fusion=Fusion.RRF))
+    self.assertEqual(len(kwargs["prefetch"]), 2)
+    self.assertEqual(kwargs["prefetch"][0].using, DENSE_VECTOR_NAME)
+    self.assertEqual(kwargs["prefetch"][1].using, SPARSE_VECTOR_NAME)
+
+  def test_encode_sparse_text_handles_vietnamese_and_deduplicates(self) -> None:
+    sparse = encode_sparse_text("Terraform và Ansible, Terraform!")
+    self.assertGreater(len(sparse.indices), 0)
+    self.assertEqual(sparse.indices, sorted(sparse.indices))
+    self.assertEqual(len(sparse.indices), len(set(sparse.indices)))
+    self.assertTrue(all(v >= 1.0 for v in sparse.values))
+
+  def test_search_with_reranker_expands_candidates_and_reranks(self) -> None:
+    class FakeReranker(AbstractReranker):
+      def __init__(self) -> None:
+        self.calls: list[tuple[str, int, int]] = []
+
+      def rerank(
+        self,
+        query: str,
+        results: list[VectorSearchResult],
+        top_n: int,
+      ) -> list[VectorSearchResult]:
+        self.calls.append((query, len(results), top_n))
+        reversed_results = [
+          replace(item, score=0.95 - idx * 0.1)
+          for idx, item in enumerate(reversed(results))
+        ]
+        return reversed_results[:top_n]
+
+    candidates = [
+      make_result(chunk_index=0, score=0.5),
+      make_result(chunk_index=1, score=0.4),
+      make_result(chunk_index=2, score=0.3),
+    ]
+    vector_store = FakeVectorStore(candidates)
+    reranker = FakeReranker()
+    search_use_case = SearchDocumentsUseCase(
+      FakeEmbeddingModel([0.1, 0.2]),
+      vector_store,
+      reranker=reranker,
+    )
+
+    output = search_use_case.execute(
+      SearchDocumentsInput(query="  VM1 làm gì?  ", limit=2)
+    )
+
+    self.assertEqual(vector_store.search_calls, [([0.1, 0.2], 20, None, "VM1 làm gì?")])
+    self.assertEqual(reranker.calls, [("VM1 làm gì?", 3, 2)])
+    self.assertEqual([r.chunk_index for r in output.results], [2, 1])
+
+  def test_bge_reranker_sorts_by_sigmoid_score_and_falls_back(self) -> None:
+    candidates = [
+      make_result(chunk_index=0, score=0.5, content="Tín dụng UDAI"),
+      make_result(chunk_index=1, score=0.4, content="Máy ảo 1 chạy Nginx"),
+    ]
+    fake_model = MagicMock()
+    fake_model.predict.return_value = [-2.0, 2.5]
+    reranker = BgeReranker(model=fake_model)
+
+    reranked = reranker.rerank("VM1 làm gì?", candidates, top_n=2)
+    self.assertEqual([r.chunk_index for r in reranked], [1, 0])
+    self.assertGreater(reranked[0].score, 0.9)
+    self.assertLess(reranked[1].score, 0.2)
+
+    fake_model.predict.side_effect = RuntimeError("OOM")
+    fallback = reranker.rerank("VM1 làm gì?", candidates, top_n=1)
+    self.assertEqual([r.chunk_index for r in fallback], [0])
 
   def test_search_endpoint_returns_results_and_validates_blank_query(self) -> None:
     results: list[VectorSearchResult] = [

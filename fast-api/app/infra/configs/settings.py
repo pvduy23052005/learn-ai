@@ -28,6 +28,8 @@ class Settings(BaseSettings):
   gemini_embedding_model: str = "gemini-embedding-001"
   gemini_embedding_dimension: int = 768
   gemini_chat_model: str = "gemini-3.5-flash-lite"
+  reranker_enabled: bool = True
+  reranker_model_name: str = "BAAI/bge-reranker-v2-m3"
 
   llm_provider: Literal["gemini", "ollama"] = "ollama"
   ollama_base_url: str = "http://localhost:11434"

@@ -1,4 +1,9 @@
+import math
+import re
+import unicodedata
 import uuid
+import zlib
+from collections import Counter
 
 from qdrant_client import QdrantClient
 from qdrant_client.http.exceptions import UnexpectedResponse
@@ -6,10 +11,16 @@ from qdrant_client.models import (
   Distance,
   FieldCondition,
   Filter,
+  Fusion,
+  FusionQuery,
   MatchAny,
   MatchValue,
+  Modifier,
   PayloadSchemaType,
   PointStruct,
+  Prefetch,
+  SparseVector,
+  SparseVectorParams,
   VectorParams,
 )
 
@@ -18,6 +29,26 @@ from app.application.abstractions.vector_store import (
   VectorSearchResult,
 )
 from app.domain.document import DocumentChunk
+
+DENSE_VECTOR_NAME: str = "dense"
+SPARSE_VECTOR_NAME: str = "sparse"
+_TOKEN_PATTERN: re.Pattern[str] = re.compile(r"\w+", re.UNICODE)
+
+
+def encode_sparse_text(text: str) -> SparseVector:
+  normalized: str = unicodedata.normalize("NFC", text.lower())
+  tokens: list[str] = _TOKEN_PATTERN.findall(normalized)
+  if not tokens:
+    return SparseVector(indices=[], values=[])
+
+  index_tf: Counter[int] = Counter()
+  for token in tokens:
+    index: int = zlib.crc32(token.encode("utf-8")) & 0x7FFFFFFF
+    index_tf[index] += 1
+
+  sorted_indices: list[int] = sorted(index_tf.keys())
+  values: list[float] = [1.0 + math.log(index_tf[idx]) for idx in sorted_indices]
+  return SparseVector(indices=sorted_indices, values=values)
 
 
 class QdrantVectorStore(AbstractVectorStore):
@@ -31,10 +62,17 @@ class QdrantVectorStore(AbstractVectorStore):
 
     self._client.create_collection(
       collection_name=self._collection_name,
-      vectors_config=VectorParams(
-        size=vector_size,
-        distance=Distance.COSINE,
-      ),
+      vectors_config={
+        DENSE_VECTOR_NAME: VectorParams(
+          size=vector_size,
+          distance=Distance.COSINE,
+        ),
+      },
+      sparse_vectors_config={
+        SPARSE_VECTOR_NAME: SparseVectorParams(
+          modifier=Modifier.IDF,
+        ),
+      },
     )
     self._client.create_payload_index(
       collection_name=self._collection_name,
@@ -60,7 +98,10 @@ class QdrantVectorStore(AbstractVectorStore):
     points = [
       PointStruct(
         id=self._build_point_id(chunk),
-        vector=vector,
+        vector={
+          DENSE_VECTOR_NAME: vector,
+          SPARSE_VECTOR_NAME: encode_sparse_text(chunk.content),
+        },
         payload={
           "doc_id": chunk.metadata.doc_id,
           "filename": chunk.metadata.filename,
@@ -113,24 +154,55 @@ class QdrantVectorStore(AbstractVectorStore):
     query_vector: list[float],
     limit: int = 5,
     doc_id: int | None = None,
+    query_text: str | None = None,
   ) -> list[VectorSearchResult]:
     query_filter = (
       Filter(must=[FieldCondition(key="doc_id", match=MatchValue(value=doc_id))])
       if doc_id is not None
       else None
     )
+    sparse_query: SparseVector | None = (
+      encode_sparse_text(query_text) if query_text else None
+    )
+    use_hybrid: bool = sparse_query is not None and bool(sparse_query.indices)
+
     try:
-      response = self._client.query_points(
-        collection_name=self._collection_name,
-        query=query_vector,
-        query_filter=query_filter,
-        limit=limit,
-        with_payload=True,
-      )
+      if use_hybrid:
+        prefetch_limit: int = max(limit * 4, 20)
+        response = self._client.query_points(
+          collection_name=self._collection_name,
+          prefetch=[
+            Prefetch(
+              query=query_vector,
+              using=DENSE_VECTOR_NAME,
+              filter=query_filter,
+              limit=prefetch_limit,
+            ),
+            Prefetch(
+              query=sparse_query,
+              using=SPARSE_VECTOR_NAME,
+              filter=query_filter,
+              limit=prefetch_limit,
+            ),
+          ],
+          query=FusionQuery(fusion=Fusion.RRF),
+          limit=limit,
+          with_payload=True,
+        )
+      else:
+        response = self._client.query_points(
+          collection_name=self._collection_name,
+          query=query_vector,
+          using=DENSE_VECTOR_NAME,
+          query_filter=query_filter,
+          limit=limit,
+          with_payload=True,
+        )
     except UnexpectedResponse as error:
       if error.status_code == 404:
         return []
       raise
+
     results: list[VectorSearchResult] = []
     for point in response.points:
       payload = point.payload or {}

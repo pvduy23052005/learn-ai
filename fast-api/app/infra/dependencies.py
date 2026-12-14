@@ -7,6 +7,7 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.application.abstractions.llm_model import AbstractLLMModel
+from app.application.abstractions.reranker import AbstractReranker
 from app.application.use_cases.ask_documents_use_case import (
   AskDocumentsUseCase,
 )
@@ -36,6 +37,7 @@ from app.infra.configs.settings import settings
 from app.infra.database.postgres_document_repository import (
   PostgresDocumentRepository,
 )
+from app.infra.external_services.bge_reranker import BgeReranker
 from app.infra.external_services.chunker import LangChainTextChunker
 from app.infra.external_services.extractor import MarkItDownExtractor
 from app.infra.external_services.gemini_embedding_model import (
@@ -53,6 +55,8 @@ _embedding_model: GeminiEmbeddingModel | None = None
 _vector_store: QdrantVectorStore | None = None
 _llm_model: AbstractLLMModel | None = None
 _prompt_builder: AskDocumentsPromptBuilder | None = None
+_reranker: AbstractReranker | None = None
+_reranker_initialized: bool = False
 
 
 def get_qdrant_client() -> QdrantClient:
@@ -144,10 +148,20 @@ def get_save_document_and_vectors_use_case(
   )
 
 
+def get_reranker() -> AbstractReranker | None:
+  global _reranker, _reranker_initialized
+  if not _reranker_initialized:
+    if settings.reranker_enabled:
+      _reranker = BgeReranker(model_name=settings.reranker_model_name)
+    _reranker_initialized = True
+  return _reranker
+
+
 def get_search_documents_use_case() -> SearchDocumentsUseCase:
   return SearchDocumentsUseCase(
     embedding_model=get_embedding_model(),
     vector_store=get_vector_store(),
+    reranker=get_reranker(),
   )
 
 

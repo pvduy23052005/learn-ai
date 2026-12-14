@@ -70,6 +70,7 @@ class FakeVectorStore(AbstractVectorStore):
     query_vector: list[float],
     limit: int = 5,
     doc_id: int | None = None,
+    query_text: str | None = None,
   ) -> list[VectorSearchResult]:
     self.search_calls.append((query_vector, limit, doc_id))
     return list(self._results)

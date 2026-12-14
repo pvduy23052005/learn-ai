@@ -15,7 +15,7 @@ from app.application.use_cases.search_documents_use_case import (
 )
 from app.domain.exceptions import BadRequestError
 
-DEFAULT_ASK_MIN_SCORE: float = 0.45
+DEFAULT_ASK_MIN_SCORE: float | None = None
 
 _EMPTY_CONTEXT_ANSWER: str = (
   "Mình chưa tìm thấy thông tin phù hợp trong các tài liệu hiện có. "

@@ -42,5 +42,6 @@ class AbstractVectorStore(ABC):
     query_vector: list[float],
     limit: int = 5,
     doc_id: int | None = None,
+    query_text: str | None = None,
   ) -> list[VectorSearchResult]:
     pass
