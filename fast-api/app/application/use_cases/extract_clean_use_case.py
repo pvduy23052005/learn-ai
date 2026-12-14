@@ -7,7 +7,16 @@ from app.application.abstractions.file_extractor import (
 )
 from app.domain.exceptions import BadRequestError
 
-_NEXT_BLOCK_PATTERN = re.compile(r"^(?:#|●|○|[\-\*]|\||\d+\.)")
+_NEXT_BLOCK_PATTERN = re.compile(
+  r"^(?:#|●|○|[\-\*]|\||\d+\.|(?:CHƯƠNG|Chương|PHẦN|Phần)\s+\d+|(?:Đề tài|ĐỀ TÀI)\s*:)"
+)
+_TOPIC_HEADING_PATTERN = re.compile(r"^(?:Đề tài|ĐỀ TÀI)\s*:\s*\S.*$")
+_CHAPTER_HEADING_PATTERN = re.compile(
+  r"^(?:CHƯƠNG|Chương|PHẦN|Phần)\s+\d+(?:\s*[:.\-]\s*.*)?$"
+)
+_H3_NUMBERED_PATTERN = re.compile(r"^\d+\.\d+\.\d+\.?\s+\S.*$")
+_H2_NUMBERED_PATTERN = re.compile(r"^\d+\.\d+\.?\s+\S.*$")
+_MAX_HEADING_LENGTH: int = 120
 
 
 @dataclass(frozen=True)
@@ -60,7 +69,8 @@ class ExtractAndCleanUseCase:
     normalized = re.sub(r" +\n", "\n", normalized)
     normalized = re.sub(r"\n +", "\n", normalized)
     normalized = re.sub(r"\n{3,}", "\n\n", normalized)
-    joined = self._join_soft_line_breaks(normalized)
+    promoted = self._promote_plain_headings(normalized)
+    joined = self._join_soft_line_breaks(promoted)
     return re.sub(r" {2,}", " ", joined).strip()
 
   def _join_soft_line_breaks(self, text: str) -> str:
@@ -85,3 +95,28 @@ class ExtractAndCleanUseCase:
         result.append(stripped)
 
     return "\n".join(result)
+
+  def _promote_plain_headings(self, text: str) -> str:
+    promoted: list[str] = []
+    for line in text.split("\n"):
+      stripped = line.strip()
+      if (
+        not stripped
+        or len(stripped) > _MAX_HEADING_LENGTH
+        or stripped.startswith(("#", "●", "○", "-", "*", "|"))
+      ):
+        promoted.append(line)
+        continue
+
+      if _TOPIC_HEADING_PATTERN.match(stripped) or _CHAPTER_HEADING_PATTERN.match(
+        stripped
+      ):
+        promoted.append(f"# {stripped}")
+      elif _H3_NUMBERED_PATTERN.match(stripped) and not stripped.endswith("."):
+        promoted.append(f"### {stripped}")
+      elif _H2_NUMBERED_PATTERN.match(stripped) and not stripped.endswith("."):
+        promoted.append(f"## {stripped}")
+      else:
+        promoted.append(line)
+
+    return "\n".join(promoted)

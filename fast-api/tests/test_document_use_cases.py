@@ -1,6 +1,7 @@
 import unittest
 
 from app.application.abstractions.embedding_model import AbstractEmbeddingModel
+from app.application.abstractions.file_extractor import AbstractFileExtractor
 from app.application.abstractions.text_chunker import (
   AbstractTextChunker,
   TextSplitPiece,
@@ -11,7 +12,9 @@ from app.application.abstractions.vector_store import (
 )
 from app.application.use_cases.chunk_text_use_case import ChunkTextUseCase
 from app.application.use_cases.extract_clean_use_case import (
+  ExtractAndCleanUseCase,
   ExtractedDocumentOutput,
+  UploadedFileInput,
 )
 from app.application.use_cases.save_document_and_vectors_use_case import (
   SaveDocumentAndVectorsUseCase,
@@ -21,6 +24,7 @@ from app.infra.database.in_memory import (
   InMemoryDatabase,
   InMemoryDocumentRepository,
 )
+from app.infra.external_services.chunker import LangChainTextChunker
 
 
 class FakeTextChunker(AbstractTextChunker):
@@ -237,6 +241,43 @@ class TestDocumentUseCases(unittest.TestCase):
     self.assertEqual(retry.new_chunks_count, 1)
     self.assertEqual(retry.saved_vectors_count, 1)
     self.assertEqual(len(vector_store.points), 1)
+
+  def test_extract_promotes_pdf_headings_and_chunks_include_title_and_section(
+    self,
+  ) -> None:
+    class FakeExtractor(AbstractFileExtractor):
+      def extract(self, filename: str, raw_bytes: bytes) -> str:
+        return raw_bytes.decode("utf-8")
+
+    raw_pdf_text = (
+      "Đề tài: Tự động hóa hạ tầng với Terraform và Ansible\n"
+      "CHƯƠNG 1: MỞ ĐẦU\n"
+      "1.4. Phạm vi nghiên cứu\n"
+      "1.4.1. Trong phạm vi\n"
+      "Máy ảo 1 chạy Nginx và Docker Container chứa ứng\n"
+      "dụng backend.\n"
+    )
+    extract_uc = ExtractAndCleanUseCase(file_extractor=FakeExtractor())
+    extracted = extract_uc.execute(
+      UploadedFileInput(
+        filename="CDKTPM.pdf",
+        content_type="application/pdf",
+        raw_bytes=raw_pdf_text.encode("utf-8"),
+      )
+    )
+    self.assertIn("# Đề tài: Tự động hóa hạ tầng với Terraform và Ansible", extracted.content)
+    self.assertIn("# CHƯƠNG 1: MỞ ĐẦU", extracted.content)
+    self.assertIn("## 1.4. Phạm vi nghiên cứu", extracted.content)
+    self.assertIn("### 1.4.1. Trong phạm vi", extracted.content)
+    self.assertIn("chứa ứng dụng backend.", extracted.content)
+
+    chunk_uc = ChunkTextUseCase(chunker=LangChainTextChunker())
+    chunks = chunk_uc.execute(extracted)
+    self.assertGreaterEqual(len(chunks), 1)
+    target = chunks[-1]
+    self.assertIn("1.4. Phạm vi nghiên cứu", target.metadata.section)
+    self.assertIn("1.4.1. Trong phạm vi", target.metadata.section)
+    self.assertIn("Đề tài: Tự động hóa hạ tầng với Terraform và Ansible", target.content)
 
 
 if __name__ == "__main__":
