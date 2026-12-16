@@ -6,8 +6,12 @@ from qdrant_client import QdrantClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.application.abstractions.conversation_repository import (
+  AbstractConversationRepository,
+)
 from app.application.abstractions.llm_model import AbstractLLMModel
 from app.application.abstractions.reranker import AbstractReranker
+from app.application.use_cases.agent_ask_use_case import AgentAskUseCase
 from app.application.use_cases.ask_documents_use_case import (
   AskDocumentsUseCase,
 )
@@ -28,12 +32,16 @@ from app.application.use_cases.save_document_and_vectors_use_case import (
 from app.application.use_cases.search_documents_use_case import (
   SearchDocumentsUseCase,
 )
+from app.infra.agent_tools.document_tools import build_document_tools
 from app.infra.configs.postgres import (
   create_postgres_engine,
   create_session_factory,
 )
 from app.infra.configs.qdrant import create_qdrant_client
 from app.infra.configs.settings import settings
+from app.infra.database.postgres_conversation_repository import (
+  PostgresConversationRepository,
+)
 from app.infra.database.postgres_document_repository import (
   PostgresDocumentRepository,
 )
@@ -46,6 +54,7 @@ from app.infra.external_services.gemini_embedding_model import (
 from app.infra.external_services.gemini_llm_model import GeminiLLMModel
 from app.infra.external_services.ollama_llm_model import OllamaLLMModel
 from app.infra.external_services.qdrant_vector_store import QdrantVectorStore
+from app.infra.prompts.agent_prompt import AGENT_SYSTEM_INSTRUCTION
 from app.infra.prompts.ask_documents_prompt import AskDocumentsPromptBuilder
 
 _qdrant_client: QdrantClient | None = None
@@ -195,4 +204,28 @@ def get_delete_document_use_case(
   return DeleteDocumentUseCase(
     document_repository=PostgresDocumentRepository(session=session),
     vector_store=get_vector_store(),
+  )
+
+
+def get_conversation_repository(
+  session: Annotated[Session, Depends(get_db_session)],
+) -> AbstractConversationRepository:
+  return PostgresConversationRepository(session=session)
+
+
+def get_agent_ask_use_case(
+  session: Annotated[Session, Depends(get_db_session)],
+) -> AgentAskUseCase:
+  list_use_case = ListDocumentsUseCase(
+    document_repository=PostgresDocumentRepository(session=session),
+  )
+  tools = build_document_tools(
+    list_use_case=list_use_case,
+    search_use_case=get_search_documents_use_case(),
+  )
+  return AgentAskUseCase(
+    llm_model=get_llm_model(),
+    conversation_repository=PostgresConversationRepository(session=session),
+    tools=tools,
+    system_instruction=AGENT_SYSTEM_INSTRUCTION,
   )

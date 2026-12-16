@@ -30,6 +30,7 @@ def check_postgres_connection(engine: Engine) -> bool:
 
 
 def init_postgres_tables(engine: Engine) -> None:
+  import app.infra.database.models.conversation_model
   import app.infra.database.models.document_chunk_model
   import app.infra.database.models.document_model  # noqa: F401
 

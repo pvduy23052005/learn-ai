@@ -14,3 +14,4 @@ class AbstractEmbeddingModel(ABC):
   @abstractmethod
   def embed_query(self, text: str) -> list[float]:
     pass
+

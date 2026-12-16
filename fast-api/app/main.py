@@ -22,6 +22,7 @@ from app.infra.dependencies import (
   get_vector_store,
 )
 from app.presentation.exception_handlers import register_exception_handlers
+from app.presentation.rest.agent_rest import router as agent_router
 from app.presentation.rest.document_rest import router as document_router
 
 logging.basicConfig(
@@ -93,6 +94,7 @@ app.add_middleware(
 
 register_exception_handlers(app)
 app.include_router(document_router)
+app.include_router(agent_router)
 
 
 @app.get("/health", tags=["Health"])
