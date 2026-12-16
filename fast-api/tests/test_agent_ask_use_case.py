@@ -1,17 +1,21 @@
 import unittest
-from collections.abc import Iterator
 from datetime import datetime, timezone
+from typing import Any
 
-from app.application.abstractions.agent_tool import AgentTool
+from langchain_core.language_models.chat_models import BaseChatModel
+from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.outputs import ChatGeneration, ChatResult
+from langchain_core.tools import tool
+from langgraph.graph import MessagesState
+from pydantic import Field
+
+from app.application.abstractions.agent_runner import (
+  AbstractAgentRunner,
+  AgentRunResult,
+  AgentStepLog,
+)
 from app.application.abstractions.conversation_repository import (
   AbstractConversationRepository,
-)
-from app.application.abstractions.llm_model import (
-  AbstractLLMModel,
-  AgentMessage,
-  AgentTurnResponse,
-  ToolCall,
-  ToolDefinition,
 )
 from app.application.use_cases.agent_ask_use_case import (
   AgentAskInput,
@@ -19,6 +23,9 @@ from app.application.use_cases.agent_ask_use_case import (
 )
 from app.domain.conversation import ChatMessage, Conversation
 from app.domain.exceptions import NotFoundError
+from app.infra.agent_graph.constants import RouteKey
+from app.infra.agent_graph.edges import route_after_agent
+from app.infra.agent_graph.langgraph_runner import LangGraphAgentRunner
 
 
 class _InMemoryConversationRepository(AbstractConversationRepository):
@@ -75,73 +82,68 @@ class _InMemoryConversationRepository(AbstractConversationRepository):
     self.rolled_back = True
 
 
-class _FakeToolLLM(AbstractLLMModel):
-  def __init__(self, turns: list[AgentTurnResponse]) -> None:
-    self._turns = list(turns)
-    self.recorded_calls: list[tuple[list[AgentMessage], bool]] = []
+class _FakeAgentRunner(AbstractAgentRunner):
+  def __init__(self, results: list[AgentRunResult]) -> None:
+    self._results = list(results)
+    self.recorded_calls: list[tuple[list[ChatMessage], str, int]] = []
 
-  def stream_answer(self, system_instruction: str, prompt: str) -> Iterator[str]:
-    yield ""
-
-  def generate_with_tools(
+  def run(
     self,
-    system_instruction: str,
-    messages: list[AgentMessage],
-    tools: list[ToolDefinition],
-    allow_tools: bool = True,
-  ) -> AgentTurnResponse:
-    self.recorded_calls.append((list(messages), allow_tools))
-    return self._turns.pop(0)
+    history: list[ChatMessage],
+    question: str,
+    max_steps: int = 5,
+  ) -> AgentRunResult:
+    self.recorded_calls.append((list(history), question, max_steps))
+    return self._results.pop(0)
+
+
+class _FakeLangGraphChatModel(BaseChatModel):
+  responses: list[AIMessage]
+  recorded_prompts: list[list[BaseMessage]] = Field(default_factory=list)
+
+  @property
+  def _llm_type(self) -> str:
+    return "fake-langgraph-chat"
+
+  def bind_tools(self, tools: Any, **kwargs: Any):
+    return self
+
+  def _generate(
+    self,
+    messages: list[BaseMessage],
+    stop: list[str] | None = None,
+    run_manager: Any = None,
+    **kwargs: Any,
+  ) -> ChatResult:
+    self.recorded_prompts.append(list(messages))
+    reply = self.responses.pop(0)
+    return ChatResult(generations=[ChatGeneration(message=reply)])
 
 
 class AgentAskUseCaseTests(unittest.TestCase):
-  def _make_tools(self, call_counter: list[str]) -> list[AgentTool]:
-    def _search(args: dict) -> str:
-      call_counter.append(str(args.get("query", "")))
-      return f"Kết quả cho {args.get('query')}"
-
-    return [
-      AgentTool(
-        definition=ToolDefinition(
-          name="search_documents",
-          description="Tìm tài liệu",
-          parameters={
-            "type": "object",
-            "properties": {"query": {"type": "string"}},
-            "required": ["query"],
-          },
-        ),
-        handler=_search,
-      )
-    ]
-
-  def test_react_loop_runs_tool_and_persists_memory(self) -> None:
+  def test_use_case_persists_and_forwards_short_term_memory(self) -> None:
     repo = _InMemoryConversationRepository()
-    calls: list[str] = []
-    llm = _FakeToolLLM([
-      AgentTurnResponse(
-        content="",
-        tool_calls=[
-          ToolCall(id="1", name="search_documents", arguments={"query": "Terraform"})
+    runner = _FakeAgentRunner([
+      AgentRunResult(
+        answer="Terraform dùng để tạo hạ tầng.",
+        steps=[
+          AgentStepLog(
+            step=1,
+            tool_name="search_documents",
+            arguments={"query": "Terraform"},
+            output_preview="Terraform...",
+          )
         ],
       ),
-      AgentTurnResponse(content="Terraform dùng để tạo hạ tầng.", tool_calls=[]),
-      AgentTurnResponse(content="Nó còn quản lý state nữa.", tool_calls=[]),
+      AgentRunResult(answer="Nó còn quản lý state nữa.", steps=[]),
     ])
-    uc = AgentAskUseCase(
-      llm_model=llm,
-      conversation_repository=repo,
-      tools=self._make_tools(calls),
-      system_instruction="System",
-    )
+    uc = AgentAskUseCase(agent_runner=runner, conversation_repository=repo)
 
     first = uc.execute(AgentAskInput(question="Terraform là gì?"))
     self.assertEqual(first.answer, "Terraform dùng để tạo hạ tầng.")
     self.assertEqual(len(first.steps), 1)
-    self.assertEqual(calls, ["Terraform"])
     self.assertTrue(repo.committed)
 
-    # Lượt 2 nối tiếp cùng conversation_id phải nhận được 2 message lịch sử từ lượt 1
     second = uc.execute(
       AgentAskInput(
         question="Nó còn làm gì nữa?",
@@ -149,59 +151,66 @@ class AgentAskUseCaseTests(unittest.TestCase):
       )
     )
     self.assertEqual(second.answer, "Nó còn quản lý state nữa.")
-    turn3_messages, _ = llm.recorded_calls[2]
+    history_turn2, _, _ = runner.recorded_calls[1]
     self.assertEqual(
-      [(m.role, m.content) for m in turn3_messages],
+      [(m.role, m.content) for m in history_turn2],
       [
         ("user", "Terraform là gì?"),
         ("assistant", "Terraform dùng để tạo hạ tầng."),
-        ("user", "Nó còn làm gì nữa?"),
       ],
     )
 
-  def test_duplicate_tool_call_is_blocked_and_last_step_disables_tools(self) -> None:
-    repo = _InMemoryConversationRepository()
-    calls: list[str] = []
-    llm = _FakeToolLLM([
-      AgentTurnResponse(
-        content="",
-        tool_calls=[
-          ToolCall(id="1", name="search_documents", arguments={"query": "Ansible"})
-        ],
-      ),
-      AgentTurnResponse(
-        content="",
-        tool_calls=[
-          ToolCall(id="2", name="search_documents", arguments={"query": "Ansible"})
-        ],
-      ),
-      AgentTurnResponse(content="Tổng hợp cuối cùng.", tool_calls=[]),
-    ])
-    uc = AgentAskUseCase(
-      llm_model=llm,
-      conversation_repository=repo,
-      tools=self._make_tools(calls),
-      system_instruction="System",
-    )
-
-    out = uc.execute(AgentAskInput(question="Ansible làm gì?", max_steps=3))
-    self.assertEqual(out.answer, "Tổng hợp cuối cùng.")
-    # Hàm handler chỉ bị gọi đúng 1 lần, lần 2 bị guardrail chặn
-    self.assertEqual(calls, ["Ansible"])
-    self.assertIn("Bạn vừa gọi tool này với đúng tham số y hệt", out.steps[1].output_preview)
-    # Bước 3 (max_steps) phải tắt allow_tools
-    self.assertTrue(llm.recorded_calls[0][1])
-    self.assertTrue(llm.recorded_calls[1][1])
-    self.assertFalse(llm.recorded_calls[2][1])
-
   def test_unknown_conversation_raises_not_found(self) -> None:
     repo = _InMemoryConversationRepository()
-    llm = _FakeToolLLM([])
     uc = AgentAskUseCase(
-      llm_model=llm,
+      agent_runner=_FakeAgentRunner([]),
       conversation_repository=repo,
-      tools=self._make_tools([]),
-      system_instruction="System",
     )
     with self.assertRaises(NotFoundError):
       uc.execute(AgentAskInput(question="Hi", conversation_id="missing-id"))
+
+  def test_route_after_agent_checks_tool_calls(self) -> None:
+    state_with_tool: MessagesState = {
+      "messages": [
+        AIMessage(
+          content="",
+          tool_calls=[{"id": "1", "name": "list_documents", "args": {}}],
+        )
+      ]
+    }
+    state_done: MessagesState = {"messages": [AIMessage(content="Xong")]}
+    self.assertEqual(route_after_agent(state_with_tool), RouteKey.GO_TOOLS)
+    self.assertEqual(route_after_agent(state_done), RouteKey.FINISH)
+
+  def test_langgraph_runner_executes_react_loop_and_extracts_steps(self) -> None:
+    @tool
+    def lookup_doc(query: str) -> str:
+      """Tra cứu tài liệu."""
+      return f"Nội dung về {query}"
+
+    fake_llm = _FakeLangGraphChatModel(
+      responses=[
+        AIMessage(
+          content="",
+          tool_calls=[
+            {"id": "call_1", "name": "lookup_doc", "args": {"query": "Ansible"}}
+          ],
+        ),
+        AIMessage(content="Ansible dùng để cấu hình máy chủ."),
+      ]
+    )
+    runner = LangGraphAgentRunner(
+      llm=fake_llm,
+      tools=[lookup_doc],
+      system_instruction="System prompt",
+    )
+    result = runner.run(
+      history=[ChatMessage(role="user", content="Chào")],
+      question="Ansible là gì?",
+      max_steps=5,
+    )
+    self.assertEqual(result.answer, "Ansible dùng để cấu hình máy chủ.")
+    self.assertEqual(len(result.steps), 1)
+    self.assertEqual(result.steps[0].tool_name, "lookup_doc")
+    self.assertEqual(result.steps[0].arguments, {"query": "Ansible"})
+    self.assertEqual(result.steps[0].output_preview, "Nội dung về Ansible")

@@ -5,13 +5,7 @@ from typing import Any
 
 import httpx
 
-from app.application.abstractions.llm_model import (
-  AbstractLLMModel,
-  AgentMessage,
-  AgentTurnResponse,
-  ToolCall,
-  ToolDefinition,
-)
+from app.application.abstractions.llm_model import AbstractLLMModel
 
 logger = logging.getLogger(__name__)
 
@@ -170,88 +164,3 @@ class OllamaLLMModel(AbstractLLMModel):
         if trailing := think_filter.flush():
           yield trailing
         return
-
-  def generate_with_tools(
-    self,
-    system_instruction: str,
-    messages: list[AgentMessage],
-    tools: list[ToolDefinition],
-    allow_tools: bool = True,
-  ) -> AgentTurnResponse:
-    ollama_messages: list[dict[str, Any]] = [
-      {"role": "system", "content": system_instruction}
-    ]
-    for msg in messages:
-      if msg.role == "assistant" and msg.tool_calls:
-        ollama_messages.append(
-          {
-            "role": "assistant",
-            "content": msg.content,
-            "tool_calls": [
-              {"function": {"name": tc.name, "arguments": tc.arguments}}
-              for tc in msg.tool_calls
-            ],
-          }
-        )
-      else:
-        ollama_messages.append({"role": msg.role, "content": msg.content})
-
-    payload: dict[str, Any] = {
-      "model": self._model_name,
-      "messages": ollama_messages,
-      "stream": False,
-      "options": {"temperature": self._temperature},
-    }
-    if allow_tools and tools:
-      payload["tools"] = [
-        {
-          "type": "function",
-          "function": {
-            "name": t.name,
-            "description": t.description,
-            "parameters": t.parameters,
-          },
-        }
-        for t in tools
-      ]
-    if self._think is not None:
-      payload["think"] = self._think
-
-    response_data: dict[str, Any] = {}
-    for _ in range(2):
-      resp = self._client.post("/api/chat", json=payload)
-      if resp.is_error:
-        if (
-          resp.status_code == 400
-          and "think" in payload
-          and "does not support thinking" in resp.text.lower()
-        ):
-          payload.pop("think")
-          continue
-        logger.error(
-          "Ollama tool request failed (model=%s, status=%s, body=%s)",
-          self._model_name,
-          resp.status_code,
-          resp.text,
-        )
-        resp.raise_for_status()
-      response_data = resp.json()
-      break
-
-    assistant_msg = response_data.get("message") or {}
-    raw_calls = assistant_msg.get("tool_calls") or []
-    calls: list[ToolCall] = []
-    for idx, call in enumerate(raw_calls, start=1):
-      fn = call.get("function") or {}
-      raw_args = fn.get("arguments") or {}
-      if isinstance(raw_args, str):
-        raw_args = json.loads(raw_args)
-      calls.append(
-        ToolCall(
-          id=f"call_{idx}",
-          name=str(fn.get("name") or ""),
-          arguments=dict(raw_args),
-        )
-      )
-    content = str(assistant_msg.get("content") or "").strip()
-    return AgentTurnResponse(content=content, tool_calls=calls)

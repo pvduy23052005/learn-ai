@@ -2,6 +2,9 @@ from collections.abc import Iterator
 from typing import Annotated
 
 from fastapi import Depends
+from langchain_core.language_models.chat_models import BaseChatModel
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_ollama import ChatOllama
 from qdrant_client import QdrantClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -32,7 +35,8 @@ from app.application.use_cases.save_document_and_vectors_use_case import (
 from app.application.use_cases.search_documents_use_case import (
   SearchDocumentsUseCase,
 )
-from app.infra.agent_tools.document_tools import build_document_tools
+from app.infra.agent_graph.langgraph_runner import LangGraphAgentRunner
+from app.infra.agent_graph.tools import build_langgraph_tools
 from app.infra.configs.postgres import (
   create_postgres_engine,
   create_session_factory,
@@ -213,19 +217,37 @@ def get_conversation_repository(
   return PostgresConversationRepository(session=session)
 
 
+def _get_langgraph_chat_model() -> BaseChatModel:
+  if settings.llm_provider == "ollama":
+    return ChatOllama(
+      base_url=settings.ollama_base_url,
+      model=settings.ollama_chat_model,
+      temperature=0.2,
+      reasoning=bool(settings.ollama_think),
+    )
+  return ChatGoogleGenerativeAI(
+    model=settings.gemini_chat_model,
+    google_api_key=settings.gemini_api_key,
+    temperature=0.2,
+  )
+
+
 def get_agent_ask_use_case(
   session: Annotated[Session, Depends(get_db_session)],
 ) -> AgentAskUseCase:
   list_use_case = ListDocumentsUseCase(
     document_repository=PostgresDocumentRepository(session=session),
   )
-  tools = build_document_tools(
+  tools = build_langgraph_tools(
     list_use_case=list_use_case,
     search_use_case=get_search_documents_use_case(),
   )
-  return AgentAskUseCase(
-    llm_model=get_llm_model(),
-    conversation_repository=PostgresConversationRepository(session=session),
+  runner = LangGraphAgentRunner(
+    llm=_get_langgraph_chat_model(),
     tools=tools,
     system_instruction=AGENT_SYSTEM_INSTRUCTION,
+  )
+  return AgentAskUseCase(
+    agent_runner=runner,
+    conversation_repository=PostgresConversationRepository(session=session),
   )
