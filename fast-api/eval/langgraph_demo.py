@@ -7,10 +7,9 @@ Mục tiêu: So sánh trực tiếp với bản code tay (eval/agent_demo.py):
 - Checkpointer: MemorySaver tự nhớ lịch sử theo thread_id.
 """
 
-from enum import StrEnum
-from langgraph.constants import END
 import argparse
 import sys
+from enum import StrEnum
 from pathlib import Path
 from uuid import uuid4
 
@@ -18,8 +17,9 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.tools import tool
 from langchain_ollama import ChatOllama
 from langgraph.checkpoint.memory import MemorySaver
+from langgraph.constants import END
 from langgraph.graph import START, MessagesState, StateGraph
-from langgraph.prebuilt import ToolNode, tools_condition
+from langgraph.prebuilt import ToolNode
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(_PROJECT_ROOT) not in sys.path:
@@ -58,9 +58,6 @@ def _get_search_uc():
   return _search_uc
 
 
-# =====================================================================
-# 1. ĐỊNH NGHĨA TOOLS BẰNG @tool (gọi lại Use Case có sẵn)
-# =====================================================================
 @tool
 def list_documents() -> str:
   """Liệt kê tất cả tài liệu hiện có trong hệ thống (gồm doc_id và filename).

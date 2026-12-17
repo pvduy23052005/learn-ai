@@ -1,12 +1,15 @@
-from dataclasses import dataclass, field
+from collections.abc import Iterator
+from dataclasses import dataclass
 
 from app.application.abstractions.agent_runner import (
   AbstractAgentRunner,
-  AgentStepLog,
+  AgentStreamEvent,
+  AgentTokenEvent,
 )
 from app.application.abstractions.conversation_repository import (
   AbstractConversationRepository,
 )
+from app.domain.conversation import ChatMessage
 from app.domain.exceptions import BadRequestError, NotFoundError
 
 _MIN_STEPS: int = 1
@@ -22,10 +25,9 @@ class AgentAskInput:
 
 
 @dataclass(frozen=True)
-class AgentAskOutput:
+class AgentStreamSession:
   conversation_id: str
-  answer: str
-  steps: list[AgentStepLog] = field(default_factory=list)
+  events: Iterator[AgentStreamEvent]
 
 
 class AgentAskUseCase:
@@ -39,7 +41,38 @@ class AgentAskUseCase:
     self.conversation_repository = conversation_repository
     self.history_limit = history_limit
 
-  def execute(self, agent_input: AgentAskInput) -> AgentAskOutput:
+  def prepare_stream(self, agent_input: AgentAskInput) -> AgentStreamSession:
+    question, conversation_id, history = self._prepare_context(agent_input)
+
+    def _event_stream() -> Iterator[AgentStreamEvent]:
+      tokens: list[str] = []
+      try:
+        for stream_event in self.agent_runner.stream(
+          history=history,
+          question=question,
+          max_steps=agent_input.max_steps,
+        ):
+          if isinstance(stream_event, AgentTokenEvent):
+            tokens.append(stream_event.text)
+          yield stream_event
+
+        final_answer = (
+          "".join(tokens).strip() or "Xin lỗi, tôi chưa tạo được câu trả lời."
+        )
+        self._save_turn(conversation_id, question, final_answer)
+      except Exception:
+        self.conversation_repository.rollback()
+        raise
+
+    return AgentStreamSession(
+      conversation_id=conversation_id,
+      events=_event_stream(),
+    )
+
+  def _prepare_context(
+    self,
+    agent_input: AgentAskInput,
+  ) -> tuple[str, str, list[ChatMessage]]:
     question = agent_input.question.strip()
     if not question:
       raise BadRequestError("Câu hỏi không được để trống")
@@ -55,13 +88,14 @@ class AgentAskUseCase:
       conversation_id=conversation_id,
       limit=self.history_limit,
     )
+    return question, conversation_id, history
 
-    run_result = self.agent_runner.run(
-      history=history,
-      question=question,
-      max_steps=agent_input.max_steps,
-    )
-
+  def _save_turn(
+    self,
+    conversation_id: str,
+    question: str,
+    answer: str,
+  ) -> None:
     try:
       self.conversation_repository.add_message(
         conversation_id=conversation_id,
@@ -71,18 +105,12 @@ class AgentAskUseCase:
       self.conversation_repository.add_message(
         conversation_id=conversation_id,
         role="assistant",
-        content=run_result.answer,
+        content=answer,
       )
       self.conversation_repository.commit()
     except Exception:
       self.conversation_repository.rollback()
       raise
-
-    return AgentAskOutput(
-      conversation_id=conversation_id,
-      answer=run_result.answer,
-      steps=run_result.steps,
-    )
 
   def _resolve_conversation_id(
     self,

@@ -1,7 +1,16 @@
+import json
+import logging
+from collections.abc import Iterator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query
+from fastapi.responses import StreamingResponse
 
+from app.application.abstractions.agent_runner import (
+  AgentDoneEvent,
+  AgentErrorEvent,
+  AgentTokenEvent,
+)
 from app.application.abstractions.conversation_repository import (
   AbstractConversationRepository,
 )
@@ -16,41 +25,58 @@ from app.infra.dependencies import (
 )
 from app.presentation.agent_schema import (
   AgentAskRequest,
-  AgentAskResponse,
-  AgentStepResponse,
   ChatMessageResponse,
   ConversationListResponse,
   ConversationMessagesResponse,
   ConversationSummaryResponse,
 )
 
+logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Agent"])
 
 
-@router.post("/agent/ask", response_model=AgentAskResponse)
-def agent_ask(
+def _to_sse(event_name: str, data: dict) -> str:
+  return f"event: {event_name}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+
+@router.post("/agent/ask/stream", status_code=200)
+def agent_ask_stream(
   request: AgentAskRequest,
   use_case: Annotated[AgentAskUseCase, Depends(get_agent_ask_use_case)],
-) -> AgentAskResponse:
-  output = use_case.execute(
+) -> StreamingResponse:
+  session = use_case.prepare_stream(
     AgentAskInput(
       question=request.question,
       conversation_id=request.conversation_id,
       max_steps=request.max_steps,
     )
   )
-  return AgentAskResponse(
-    conversation_id=output.conversation_id,
-    answer=output.answer,
-    steps=[
-      AgentStepResponse(
-        step=s.step,
-        tool_name=s.tool_name,
-        arguments=s.arguments,
-        output_preview=s.output_preview,
+
+  def event_stream() -> Iterator[str]:
+    tokens: list[str] = []
+    try:
+      for stream_event in session.events:
+        if isinstance(stream_event, AgentTokenEvent):
+          tokens.append(stream_event.text)
+        yield _to_sse(stream_event.event, stream_event.to_payload())
+
+      done_event = AgentDoneEvent(
+        conversation_id=session.conversation_id,
+        answer="".join(tokens).strip(),
       )
-      for s in output.steps
-    ],
+      yield _to_sse(done_event.event, done_event.to_payload())
+    except Exception:
+      logger.exception("Error while streaming answer for /agent/ask/stream")
+      error_event = AgentErrorEvent(
+        error="InternalServerError",
+        message="Lỗi khi xử lý Agent stream, vui lòng thử lại sau",
+      )
+      yield _to_sse(error_event.event, error_event.to_payload())
+
+  return StreamingResponse(
+    event_stream(),
+    media_type="text/event-stream",
+    headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
   )
 
 

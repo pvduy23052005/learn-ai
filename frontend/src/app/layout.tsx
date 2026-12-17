@@ -4,8 +4,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Trợ lý AI Tài liệu",
-  description: "Chatbot hỏi đáp tài liệu với Next.js & FastAPI",
+  title: "Trợ lý AI Agent",
+  description:
+    "Chatbot AI Agent ReAct lưu lịch sử hội thoại dài hạn với Next.js & FastAPI",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

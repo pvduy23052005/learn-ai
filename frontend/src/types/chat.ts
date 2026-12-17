@@ -1,13 +1,3 @@
-export interface SearchSource {
-  doc_id: number;
-  filename: string;
-  section: string;
-  chunk_index: number;
-  content: string;
-  content_hash: string;
-  score: number;
-}
-
 export interface DocumentSummary {
   id: number;
   filename: string;
@@ -44,11 +34,62 @@ export interface DeleteDocumentResponse {
   deleted: boolean;
 }
 
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface ConversationListResponse {
+  conversations: ConversationSummary[];
+}
+
+export interface PersistedMessage {
+  id: number | null;
+  role: string;
+  content: string;
+  created_at: string | null;
+}
+
+export interface ConversationMessagesResponse {
+  conversation_id: string;
+  messages: PersistedMessage[];
+}
+
+export interface AgentToolCallPayload {
+  step: number;
+  tool_name: string;
+  arguments: Record<string, unknown>;
+  tool_call_id?: string;
+}
+
+export interface AgentToolResultPayload {
+  step: number;
+  tool_name: string;
+  output_preview: string;
+  tool_call_id?: string;
+}
+
+export interface AgentDonePayload {
+  conversation_id: string;
+  answer: string;
+}
+
+export interface AgentToolStep {
+  id: string;
+  step: number;
+  toolName: string;
+  arguments: Record<string, unknown>;
+  outputPreview?: string;
+  status: "running" | "completed";
+}
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  sources?: SearchSource[];
+  steps?: AgentToolStep[];
   createdAt: string;
   isStreaming?: boolean;
   isError?: boolean;

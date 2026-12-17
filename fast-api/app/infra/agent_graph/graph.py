@@ -14,7 +14,6 @@ def build_agent_graph(
   tools: list[BaseTool],
   system_instruction: str,
 ) -> CompiledStateGraph:
-  """Lắp ráp StateGraph ReAct hoàn chỉnh từ các module rời."""
   llm_with_tools = llm.bind_tools(tools)
 
   graph = StateGraph(MessagesState)

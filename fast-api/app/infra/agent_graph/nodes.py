@@ -8,8 +8,6 @@ def make_call_agent_node(
   llm_with_tools: BaseChatModel | Runnable,
   system_instruction: str,
 ):
-  """Tạo Node 'agent' gọi LLM kèm SystemMessage ở đầu."""
-
   def call_agent(state: MessagesState) -> dict:
     messages = [SystemMessage(content=system_instruction), *state["messages"]]
     response = llm_with_tools.invoke(messages)

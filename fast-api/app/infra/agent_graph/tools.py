@@ -8,14 +8,14 @@ from app.application.use_cases.search_documents_use_case import (
   SearchDocumentsInput,
   SearchDocumentsUseCase,
 )
-from app.infra.agent_graph.constants import _MAX_TOOL_OUTPUT_CHARS
+from app.infra.agent_graph.constants import MAX_TOOL_OUTPUT_CHARS
 
 
 def _truncate_output(text: str) -> str:
-  if len(text) <= _MAX_TOOL_OUTPUT_CHARS:
+  if len(text) <= MAX_TOOL_OUTPUT_CHARS:
     return text
   return (
-    text[:_MAX_TOOL_OUTPUT_CHARS]
+    text[:MAX_TOOL_OUTPUT_CHARS]
     + f"\n... [Đã cắt bớt, tổng gốc {len(text)} ký tự]"
   )
 
@@ -24,13 +24,11 @@ def build_langgraph_tools(
   list_use_case: ListDocumentsUseCase,
   search_use_case: SearchDocumentsUseCase,
 ) -> list[BaseTool]:
-  """Tạo danh sách LangChain @tool bọc quanh các Use Case có sẵn."""
 
   @tool
   def list_documents() -> str:
-    """Liệt kê tất cả tài liệu hiện có trong hệ thống (gồm doc_id và filename).
-    Dùng khi người dùng hỏi hệ thống có những file nào, hoặc khi cần biết doc_id
-    trước khi tìm kiếm trong một tài liệu cụ thể.
+    """Liệt kê danh sách các tài liệu hiện có trong hệ thống kèm doc_id và tên file.
+    Dùng khi người dùng hỏi hệ thống có những tài liệu nào hoặc cần xác định doc_id trước khi tìm kiếm.
     """
     try:
       output = list_use_case.execute(ListDocumentsInput(limit=50, offset=0))

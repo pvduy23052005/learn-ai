@@ -1,14 +1,28 @@
 import { EventSourceParserStream } from "eventsource-parser/stream";
 import type {
+  AgentDonePayload,
+  AgentToolCallPayload,
+  AgentToolResultPayload,
+  ConversationListResponse,
+  ConversationMessagesResponse,
   DeleteDocumentResponse,
   DocumentListResponse,
-  SearchSource,
   UploadDocumentResponse,
 } from "@/types/chat";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
+
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
 
 async function parseErrorMessage(
   response: Response,
@@ -36,8 +50,9 @@ export async function listDocuments(
     { cache: "no-store" },
   );
   if (!response.ok) {
-    throw new Error(
+    throw new ApiError(
       await parseErrorMessage(response, "Không thể tải danh sách tài liệu"),
+      response.status,
     );
   }
   return (await response.json()) as DocumentListResponse;
@@ -54,11 +69,12 @@ export async function uploadDocument(
     body: formData,
   });
   if (!response.ok) {
-    throw new Error(
+    throw new ApiError(
       await parseErrorMessage(
         response,
         `Không thể tải lên file "${file.name}"`,
       ),
+      response.status,
     );
   }
   return (await response.json()) as UploadDocumentResponse;
@@ -71,30 +87,78 @@ export async function deleteDocument(
     method: "DELETE",
   });
   if (!response.ok) {
-    throw new Error(
+    throw new ApiError(
       await parseErrorMessage(response, "Không thể xóa tài liệu"),
+      response.status,
     );
   }
   return (await response.json()) as DeleteDocumentResponse;
 }
 
-export interface AskStreamHandlers {
-  onSources?: (sources: SearchSource[]) => void;
+export async function listConversations(
+  limit = 30,
+  offset = 0,
+): Promise<ConversationListResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/conversations?limit=${limit}&offset=${offset}`,
+    { cache: "no-store" },
+  );
+  if (!response.ok) {
+    throw new ApiError(
+      await parseErrorMessage(response, "Không thể tải danh sách hội thoại"),
+      response.status,
+    );
+  }
+  return (await response.json()) as ConversationListResponse;
+}
+
+export async function getConversationMessages(
+  conversationId: string,
+  limit = 200,
+  signal?: AbortSignal,
+): Promise<ConversationMessagesResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/conversations/${encodeURIComponent(conversationId)}/messages?limit=${limit}`,
+    { cache: "no-store", signal },
+  );
+  if (!response.ok) {
+    throw new ApiError(
+      await parseErrorMessage(response, "Không thể tải lịch sử tin nhắn"),
+      response.status,
+    );
+  }
+  return (await response.json()) as ConversationMessagesResponse;
+}
+
+export interface AgentStreamHandlers {
+  onToolCall?: (payload: AgentToolCallPayload) => void;
+  onToolResult?: (payload: AgentToolResultPayload) => void;
   onToken?: (text: string) => void;
-  onDone?: (answer: string) => void;
+  onDone?: (payload: AgentDonePayload) => void;
   onError?: (message: string) => void;
 }
 
-export async function askDocumentsStream(
-  params: { question: string; docId?: number | null; limit?: number },
-  handlers: AskStreamHandlers,
+export async function askAgentStream(
+  params: {
+    question: string;
+    conversationId?: string | null;
+    maxSteps?: number;
+  },
+  handlers: AgentStreamHandlers,
   signal?: AbortSignal,
 ): Promise<void> {
-  const body: Record<string, unknown> = { question: params.question };
-  if (params.docId && params.docId >= 1) body.doc_id = params.docId;
-  if (params.limit && params.limit >= 1) body.limit = params.limit;
+  const rawSteps = params.maxSteps ?? 5;
+  const clampedMaxSteps = Math.max(1, Math.min(10, Math.round(rawSteps)));
 
-  const response = await fetch(`${API_BASE_URL}/documents/ask/stream`, {
+  const body: Record<string, unknown> = {
+    question: params.question,
+    max_steps: clampedMaxSteps,
+  };
+  if (params.conversationId) {
+    body.conversation_id = params.conversationId;
+  }
+
+  const response = await fetch(`${API_BASE_URL}/agent/ask/stream`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -105,8 +169,9 @@ export async function askDocumentsStream(
   });
 
   if (!response.ok) {
-    throw new Error(
-      await parseErrorMessage(response, "Không thể gửi câu hỏi tới server"),
+    throw new ApiError(
+      await parseErrorMessage(response, "Không thể gửi câu hỏi tới Agent"),
+      response.status,
     );
   }
   if (!response.body) {
@@ -132,24 +197,67 @@ export async function askDocumentsStream(
       }
 
       switch (value.event) {
-        case "sources":
-          handlers.onSources?.((payload.sources as SearchSource[]) ?? []);
+        case "tool_call": {
+          const step = typeof payload.step === "number" ? payload.step : 1;
+          const toolName =
+            typeof payload.tool_name === "string" ? payload.tool_name : "";
+          const rawArgs = payload.arguments;
+          const args =
+            rawArgs && typeof rawArgs === "object" && !Array.isArray(rawArgs)
+              ? (rawArgs as Record<string, unknown>)
+              : {};
+          const toolCallId =
+            typeof payload.tool_call_id === "string"
+              ? payload.tool_call_id
+              : "";
+          handlers.onToolCall?.({
+            step,
+            tool_name: toolName,
+            arguments: args,
+            tool_call_id: toolCallId,
+          });
           break;
+        }
+        case "tool_result": {
+          const step = typeof payload.step === "number" ? payload.step : 1;
+          const toolName =
+            typeof payload.tool_name === "string" ? payload.tool_name : "";
+          const outputPreview =
+            typeof payload.output_preview === "string"
+              ? payload.output_preview
+              : "";
+          const toolCallId =
+            typeof payload.tool_call_id === "string"
+              ? payload.tool_call_id
+              : "";
+          handlers.onToolResult?.({
+            step,
+            tool_name: toolName,
+            output_preview: outputPreview,
+            tool_call_id: toolCallId,
+          });
+          break;
+        }
         case "token":
           if (typeof payload.text === "string") {
             handlers.onToken?.(payload.text);
           }
           break;
         case "done":
-          handlers.onDone?.(
-            typeof payload.answer === "string" ? payload.answer : "",
-          );
+          handlers.onDone?.({
+            conversation_id:
+              typeof payload.conversation_id === "string"
+                ? payload.conversation_id
+                : "",
+            answer:
+              typeof payload.answer === "string" ? payload.answer : "",
+          });
           break;
         case "error":
           handlers.onError?.(
             typeof payload.message === "string"
               ? payload.message
-              : "Lỗi khi tạo câu trả lời",
+              : "Lỗi khi Agent xử lý câu trả lời",
           );
           break;
       }

@@ -1,7 +1,7 @@
 from enum import StrEnum
 
-_MAX_TOOL_OUTPUT_CHARS: int = 4000
-_PREVIEW_CHARS: int = 200
+MAX_TOOL_OUTPUT_CHARS: int = 4000
+PREVIEW_CHARS: int = 200
 
 
 class NodeName(StrEnum):

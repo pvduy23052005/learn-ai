@@ -1,7 +1,9 @@
 import unittest
+from collections.abc import Iterator
 from datetime import datetime, timezone
 from typing import Any
 
+from fastapi.testclient import TestClient
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
@@ -11,8 +13,11 @@ from pydantic import Field
 
 from app.application.abstractions.agent_runner import (
   AbstractAgentRunner,
-  AgentRunResult,
-  AgentStepLog,
+  AgentEventType,
+  AgentStreamEvent,
+  AgentTokenEvent,
+  AgentToolCallEvent,
+  AgentToolResultEvent,
 )
 from app.application.abstractions.conversation_repository import (
   AbstractConversationRepository,
@@ -26,6 +31,8 @@ from app.domain.exceptions import NotFoundError
 from app.infra.agent_graph.constants import RouteKey
 from app.infra.agent_graph.edges import route_after_agent
 from app.infra.agent_graph.langgraph_runner import LangGraphAgentRunner
+from app.infra.dependencies import get_agent_ask_use_case
+from app.main import app
 
 
 class _InMemoryConversationRepository(AbstractConversationRepository):
@@ -83,18 +90,18 @@ class _InMemoryConversationRepository(AbstractConversationRepository):
 
 
 class _FakeAgentRunner(AbstractAgentRunner):
-  def __init__(self, results: list[AgentRunResult]) -> None:
-    self._results = list(results)
+  def __init__(self, event_batches: list[list[AgentStreamEvent]]) -> None:
+    self._batches = list(event_batches)
     self.recorded_calls: list[tuple[list[ChatMessage], str, int]] = []
 
-  def run(
+  def stream(
     self,
     history: list[ChatMessage],
     question: str,
     max_steps: int = 5,
-  ) -> AgentRunResult:
+  ) -> Iterator[AgentStreamEvent]:
     self.recorded_calls.append((list(history), question, max_steps))
-    return self._results.pop(0)
+    yield from self._batches.pop(0)
 
 
 class _FakeLangGraphChatModel(BaseChatModel):
@@ -121,36 +128,39 @@ class _FakeLangGraphChatModel(BaseChatModel):
 
 
 class AgentAskUseCaseTests(unittest.TestCase):
-  def test_use_case_persists_and_forwards_short_term_memory(self) -> None:
+  def test_prepare_stream_persists_and_forwards_short_term_memory(self) -> None:
     repo = _InMemoryConversationRepository()
     runner = _FakeAgentRunner([
-      AgentRunResult(
-        answer="Terraform dùng để tạo hạ tầng.",
-        steps=[
-          AgentStepLog(
-            step=1,
-            tool_name="search_documents",
-            arguments={"query": "Terraform"},
-            output_preview="Terraform...",
-          )
-        ],
-      ),
-      AgentRunResult(answer="Nó còn quản lý state nữa.", steps=[]),
+      [
+        AgentToolCallEvent(
+          step=1,
+          tool_name="search_documents",
+          arguments={"query": "Terraform"},
+          tool_call_id="call_1",
+        ),
+        AgentTokenEvent(text="Terraform dùng để tạo hạ tầng."),
+      ],
+      [
+        AgentTokenEvent(text="Nó còn quản lý state nữa."),
+      ],
     ])
     uc = AgentAskUseCase(agent_runner=runner, conversation_repository=repo)
 
-    first = uc.execute(AgentAskInput(question="Terraform là gì?"))
-    self.assertEqual(first.answer, "Terraform dùng để tạo hạ tầng.")
-    self.assertEqual(len(first.steps), 1)
+    session1 = uc.prepare_stream(AgentAskInput(question="Terraform là gì?"))
+    events1 = list(session1.events)
+    self.assertEqual(
+      [item.event for item in events1],
+      [AgentEventType.TOOL_CALL, AgentEventType.TOKEN],
+    )
     self.assertTrue(repo.committed)
 
-    second = uc.execute(
+    session2 = uc.prepare_stream(
       AgentAskInput(
         question="Nó còn làm gì nữa?",
-        conversation_id=first.conversation_id,
+        conversation_id=session1.conversation_id,
       )
     )
-    self.assertEqual(second.answer, "Nó còn quản lý state nữa.")
+    list(session2.events)
     history_turn2, _, _ = runner.recorded_calls[1]
     self.assertEqual(
       [(m.role, m.content) for m in history_turn2],
@@ -167,7 +177,7 @@ class AgentAskUseCaseTests(unittest.TestCase):
       conversation_repository=repo,
     )
     with self.assertRaises(NotFoundError):
-      uc.execute(AgentAskInput(question="Hi", conversation_id="missing-id"))
+      uc.prepare_stream(AgentAskInput(question="Hi", conversation_id="missing-id"))
 
   def test_route_after_agent_checks_tool_calls(self) -> None:
     state_with_tool: MessagesState = {
@@ -182,7 +192,7 @@ class AgentAskUseCaseTests(unittest.TestCase):
     self.assertEqual(route_after_agent(state_with_tool), RouteKey.GO_TOOLS)
     self.assertEqual(route_after_agent(state_done), RouteKey.FINISH)
 
-  def test_langgraph_runner_executes_react_loop_and_extracts_steps(self) -> None:
+  def test_langgraph_runner_streams_status_tool_result_and_tokens(self) -> None:
     @tool
     def lookup_doc(query: str) -> str:
       """Tra cứu tài liệu."""
@@ -193,10 +203,10 @@ class AgentAskUseCaseTests(unittest.TestCase):
         AIMessage(
           content="",
           tool_calls=[
-            {"id": "call_1", "name": "lookup_doc", "args": {"query": "Ansible"}}
+            {"id": "call_1", "name": "lookup_doc", "args": {"query": "Docker"}}
           ],
         ),
-        AIMessage(content="Ansible dùng để cấu hình máy chủ."),
+        AIMessage(content="Docker dùng để đóng gói ứng dụng."),
       ]
     )
     runner = LangGraphAgentRunner(
@@ -204,13 +214,77 @@ class AgentAskUseCaseTests(unittest.TestCase):
       tools=[lookup_doc],
       system_instruction="System prompt",
     )
-    result = runner.run(
-      history=[ChatMessage(role="user", content="Chào")],
-      question="Ansible là gì?",
-      max_steps=5,
+    events = list(runner.stream(history=[], question="Docker là gì?", max_steps=5))
+    self.assertEqual(
+      [stream_event.event for stream_event in events],
+      [AgentEventType.TOOL_CALL, AgentEventType.TOOL_RESULT, AgentEventType.TOKEN],
     )
-    self.assertEqual(result.answer, "Ansible dùng để cấu hình máy chủ.")
-    self.assertEqual(len(result.steps), 1)
-    self.assertEqual(result.steps[0].tool_name, "lookup_doc")
-    self.assertEqual(result.steps[0].arguments, {"query": "Ansible"})
-    self.assertEqual(result.steps[0].output_preview, "Nội dung về Ansible")
+    tool_call_event, tool_event, token_event = events
+    self.assertIsInstance(tool_call_event, AgentToolCallEvent)
+    self.assertEqual(tool_call_event.tool_name, "lookup_doc")
+    self.assertEqual(tool_call_event.tool_call_id, "call_1")
+    self.assertIsInstance(tool_event, AgentToolResultEvent)
+    self.assertEqual(tool_event.output_preview, "Nội dung về Docker")
+    self.assertEqual(tool_event.tool_call_id, "call_1")
+    self.assertIsInstance(token_event, AgentTokenEvent)
+    self.assertEqual(token_event.text, "Docker dùng để đóng gói ứng dụng.")
+
+  def test_extract_update_events_handles_empty_updates_and_non_dict_args(self) -> None:
+    step_num, empty_events = LangGraphAgentRunner._extract_update_events({"agent": {}}, 0)
+    self.assertEqual(step_num, 0)
+    self.assertEqual(empty_events, [])
+
+    bad_msg = AIMessage(content="")
+    bad_msg.tool_calls = [{"id": "c1", "name": "search", "args": "not-a-dict"}]  # type: ignore[assignment]
+    step_num, events = LangGraphAgentRunner._extract_update_events(
+      {"agent": {"messages": [bad_msg]}}, 0
+    )
+    self.assertEqual(step_num, 1)
+    self.assertEqual(len(events), 1)
+    self.assertIsInstance(events[0], AgentToolCallEvent)
+    self.assertEqual(events[0].arguments, {"raw": "not-a-dict"})
+
+  def test_agent_ask_stream_endpoint_sse_and_persists_memory(self) -> None:
+    repo = _InMemoryConversationRepository()
+    runner = _FakeAgentRunner([
+      [
+        AgentToolCallEvent(
+          step=1,
+          tool_name="search_documents",
+          arguments={"query": "Terraform"},
+          tool_call_id="call_1",
+        ),
+        AgentToolResultEvent(
+          step=1,
+          tool_name="search_documents",
+          output_preview="Terraform...",
+          tool_call_id="call_1",
+        ),
+        AgentTokenEvent(text="Terraform dùng để tạo hạ tầng."),
+      ],
+    ])
+    uc = AgentAskUseCase(agent_runner=runner, conversation_repository=repo)
+    app.dependency_overrides[get_agent_ask_use_case] = lambda: uc
+    try:
+      with TestClient(app) as client:
+        response = client.post(
+          "/agent/ask/stream",
+          json={"question": "Terraform là gì?"},
+        )
+    finally:
+      app.dependency_overrides.clear()
+
+    self.assertEqual(response.status_code, 200)
+    self.assertIn("event: tool_call", response.text)
+    self.assertIn("event: tool_result", response.text)
+    self.assertIn("event: token", response.text)
+    self.assertIn("event: done", response.text)
+    self.assertTrue(repo.committed)
+    saved = next(iter(repo.messages.values()))
+    self.assertEqual(
+      [(m.role, m.content) for m in saved],
+      [
+        ("user", "Terraform là gì?"),
+        ("assistant", "Terraform dùng để tạo hạ tầng."),
+      ],
+    )

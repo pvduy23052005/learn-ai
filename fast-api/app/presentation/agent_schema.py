@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -16,19 +15,6 @@ class AgentAskRequest(BaseModel):
     le=10,
     description="Số bước ReAct tối đa mỗi lượt",
   )
-
-
-class AgentStepResponse(BaseModel):
-  step: int
-  tool_name: str
-  arguments: dict[str, Any]
-  output_preview: str
-
-
-class AgentAskResponse(BaseModel):
-  conversation_id: str
-  answer: str
-  steps: list[AgentStepResponse]
 
 
 class ConversationSummaryResponse(BaseModel):
