@@ -5,7 +5,7 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 from langchain_core.language_models.chat_models import BaseChatModel
-from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.tools import tool
 from langgraph.graph import MessagesState
@@ -22,6 +22,7 @@ from app.application.abstractions.agent_runner import (
 from app.application.abstractions.conversation_repository import (
   AbstractConversationRepository,
 )
+from app.application.abstractions.vector_store import VectorSearchResult
 from app.application.use_cases.agent_ask_use_case import (
   AgentAskInput,
   AgentAskUseCase,
@@ -30,13 +31,18 @@ from app.application.use_cases.get_document_chunks_use_case import (
   GetDocumentChunksUseCase,
 )
 from app.application.use_cases.list_documents_use_case import ListDocumentsUseCase
-from app.application.use_cases.search_documents_use_case import SearchDocumentsUseCase
+from app.application.use_cases.search_documents_use_case import (
+  SearchDocumentsOutput,
+  SearchDocumentsUseCase,
+)
 from app.domain.conversation import ChatMessage, Conversation
 from app.domain.document import ChunkMetadata, Document, DocumentChunk
 from app.domain.exceptions import NotFoundError
-from app.infra.agent_graph.constants import RouteKey
+from app.infra.agent_graph.constants import RouteKey, ToolName
 from app.infra.agent_graph.edges import route_after_agent
 from app.infra.agent_graph.langgraph_runner import LangGraphAgentRunner
+from app.infra.agent_graph.nodes import inspect_tool_result
+from app.infra.agent_graph.state import AgentState, SourceRef, merge_sources
 from app.infra.agent_graph.tools import build_langgraph_tools
 from app.infra.database.in_memory import (
   InMemoryDatabase,
@@ -374,3 +380,126 @@ class AgentAskUseCaseTests(unittest.TestCase):
 
     missing_output = tools["get_document_chunks"].invoke({"doc_id": 999})
     self.assertIn("Lỗi khi lấy chunk tài liệu", missing_output)
+
+  def test_merge_sources_deduplicates_and_keeps_highest_score(self) -> None:
+    existing: list[SourceRef] = [
+      {
+        "doc_id": 1,
+        "filename": "guide.pdf",
+        "chunk_index": 2,
+        "section": "Muc 2",
+        "score": 0.65,
+      }
+    ]
+    incoming: list[SourceRef] = [
+      {
+        "doc_id": 1,
+        "filename": "guide.pdf",
+        "chunk_index": 2,
+        "section": "Muc 2",
+        "score": 0.88,
+      },
+      {
+        "doc_id": 1,
+        "filename": "guide.pdf",
+        "chunk_index": 3,
+        "section": "Muc 3",
+        "score": 0.42,
+      },
+    ]
+
+    merged = merge_sources(existing, incoming)
+    self.assertEqual(len(merged), 2)
+    by_chunk = {item["chunk_index"]: item for item in merged}
+    self.assertEqual(by_chunk[2]["score"], 0.88)
+    self.assertEqual(by_chunk[3]["score"], 0.42)
+
+  def test_search_tool_returns_artifact_and_inspect_reads_latest_batch(self) -> None:
+    doc_repo = InMemoryDocumentRepository(db=InMemoryDatabase())
+
+    class _FakeSearchUseCase:
+      def execute(self, search_input):
+        return SearchDocumentsOutput(
+          query=search_input.query,
+          total_results=1,
+          results=[
+            VectorSearchResult(
+              doc_id=1,
+              filename="guide.pdf",
+              section="Pham vi",
+              chunk_index=2,
+              content="Khong dung Kubernetes",
+              content_hash="hash_2",
+              score=0.91254,
+            )
+          ],
+        )
+
+    tools = {
+      tool_item.name: tool_item
+      for tool_item in build_langgraph_tools(
+        list_use_case=ListDocumentsUseCase(document_repository=doc_repo),
+        search_use_case=_FakeSearchUseCase(),  # type: ignore[arg-type]
+        get_chunks_use_case=GetDocumentChunksUseCase(document_repository=doc_repo),
+      )
+    }
+
+    search_msg = tools[ToolName.SEARCH_DOCUMENTS].invoke(
+      {
+        "name": ToolName.SEARCH_DOCUMENTS,
+        "args": {"query": "Kubernetes"},
+        "id": "call_new",
+        "type": "tool_call",
+      }
+    )
+    self.assertIsInstance(search_msg, ToolMessage)
+    self.assertEqual(
+      search_msg.artifact,
+      [
+        {
+          "doc_id": 1,
+          "filename": "guide.pdf",
+          "chunk_index": 2,
+          "section": "Pham vi",
+          "score": 0.9125,
+        }
+      ],
+    )
+
+    old_search_msg = ToolMessage(
+      content="old",
+      name=ToolName.SEARCH_DOCUMENTS,
+      tool_call_id="call_old",
+      artifact=[
+        {
+          "doc_id": 1,
+          "filename": "guide.pdf",
+          "chunk_index": 0,
+          "section": "",
+          "score": 0.4,
+        }
+      ],
+    )
+    list_msg = ToolMessage(
+      content="- doc_id=1: guide.pdf",
+      name=ToolName.LIST_DOCUMENTS,
+      tool_call_id="call_list",
+    )
+    state: AgentState = {
+      "messages": [
+        HumanMessage(content="Đề tài có dùng k8s không?"),
+        old_search_msg,
+        AIMessage(content="", tool_calls=[]),
+        list_msg,
+        search_msg,
+      ],
+      "question": "Đề tài có dùng k8s không?",
+      "search_attempts": 1,
+      "best_score": 0.4,
+      "sources": [],
+    }
+
+    update = inspect_tool_result(state)
+    self.assertEqual(update["search_attempts"], 2)
+    self.assertEqual(update["best_score"], 0.9125)
+    self.assertEqual(update["sources"], search_msg.artifact)

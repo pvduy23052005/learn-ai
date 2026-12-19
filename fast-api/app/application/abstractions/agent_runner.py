@@ -6,6 +6,11 @@ from typing import Any
 
 from app.domain.conversation import ChatMessage
 
+MIN_AGENT_STEPS: int = 1
+MAX_AGENT_STEPS: int = 10
+DEFAULT_AGENT_MAX_STEPS: int = 5
+DEFAULT_HISTORY_LIMIT: int = 6
+
 
 class AgentEventType(StrEnum):
   TOOL_CALL = "tool_call"
@@ -85,6 +90,6 @@ class AbstractAgentRunner(ABC):
     self,
     history: list[ChatMessage],
     question: str,
-    max_steps: int = 5,
+    max_steps: int = DEFAULT_AGENT_MAX_STEPS,
   ) -> Iterator[AgentStreamEvent]:
     pass

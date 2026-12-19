@@ -2,6 +2,12 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.application.abstractions.agent_runner import (
+  DEFAULT_AGENT_MAX_STEPS,
+  MAX_AGENT_STEPS,
+  MIN_AGENT_STEPS,
+)
+
 
 class AgentAskRequest(BaseModel):
   question: str = Field(..., min_length=1, description="Câu hỏi gửi cho Agent")
@@ -10,9 +16,9 @@ class AgentAskRequest(BaseModel):
     description="ID cuộc trò chuyện để nối tiếp lịch sử; để null nếu bắt đầu mới",
   )
   max_steps: int = Field(
-    default=5,
-    ge=1,
-    le=10,
+    default=DEFAULT_AGENT_MAX_STEPS,
+    ge=MIN_AGENT_STEPS,
+    le=MAX_AGENT_STEPS,
     description="Số bước ReAct tối đa mỗi lượt",
   )
 

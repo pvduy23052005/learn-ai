@@ -12,14 +12,25 @@ from app.application.use_cases.search_documents_use_case import (
   SearchDocumentsInput,
   SearchDocumentsUseCase,
 )
-from app.infra.agent_graph.constants import MAX_TOOL_OUTPUT_CHARS
+from app.infra.agent_graph.constants import (
+  DEFAULT_TOOL_LIMIT,
+  LIST_DOCUMENTS_LIMIT,
+  MAX_TOOL_LIMIT,
+  MAX_TOOL_OUTPUT_CHARS,
+  MIN_TOOL_LIMIT,
+  ToolName,
+)
+from app.infra.agent_graph.state import SourceRef
 
 
-def _truncate_output(text: str) -> str:
-  if len(text) <= MAX_TOOL_OUTPUT_CHARS:
+def _truncate_output(
+  text: str,
+  max_chars: int = MAX_TOOL_OUTPUT_CHARS,
+) -> str:
+  if len(text) <= max_chars:
     return text
   return (
-    text[:MAX_TOOL_OUTPUT_CHARS]
+    text[:max_chars]
     + f"\n... [Đã cắt bớt, tổng gốc {len(text)} ký tự]"
   )
 
@@ -28,16 +39,19 @@ def build_langgraph_tools(
   list_use_case: ListDocumentsUseCase,
   search_use_case: SearchDocumentsUseCase,
   get_chunks_use_case: GetDocumentChunksUseCase,
+  max_output_chars: int = MAX_TOOL_OUTPUT_CHARS,
 ) -> list[BaseTool]:
 
-  @tool
+  @tool(ToolName.LIST_DOCUMENTS)
   def list_documents() -> str:
     """Liệt kê danh sách các tài liệu hiện có trong hệ thống kèm doc_id, tên file, version và total_chunks.
     Dùng khi người dùng hỏi hệ thống có những tài liệu nào, xem kích thước tài liệu,
     hoặc cần xác định doc_id trước khi tìm kiếm hay đọc chunk.
     """
     try:
-      output = list_use_case.execute(ListDocumentsInput(limit=50, offset=0))
+      output = list_use_case.execute(
+        ListDocumentsInput(limit=LIST_DOCUMENTS_LIMIT, offset=0)
+      )
       if not output.documents:
         return "Hiện chưa có tài liệu nào trong hệ thống."
       return _truncate_output(
@@ -45,17 +59,18 @@ def build_langgraph_tools(
           f"- doc_id={doc.id}: {doc.filename} "
           f"(version={doc.version}, total_chunks={doc.total_chunks})"
           for doc in output.documents
-        )
+        ),
+        max_output_chars,
       )
     except Exception as e:  # noqa: BLE001
       return f"Lỗi khi lấy danh sách tài liệu: {e}"
 
-  @tool
+  @tool(ToolName.SEARCH_DOCUMENTS, response_format="content_and_artifact")
   def search_documents(
     query: str,
     doc_id: int | None = None,
-    limit: int = 5,
-  ) -> str:
+    limit: int = DEFAULT_TOOL_LIMIT,
+  ) -> tuple[str, list[SourceRef]]:
     """Tìm kiếm các đoạn văn bản liên quan trong kho tài liệu nội bộ (PDF, DOCX).
     Dùng khi người dùng hỏi thông tin, kiến thức, quy trình trong tài liệu.
     KHÔNG dùng cho câu chào hỏi xã giao.
@@ -66,7 +81,7 @@ def build_langgraph_tools(
       limit: Số đoạn kết quả tối đa (1-10, mặc định 5).
     """
     try:
-      safe_limit = max(1, min(limit, 10))
+      safe_limit = max(MIN_TOOL_LIMIT, min(limit, MAX_TOOL_LIMIT))
       output = search_use_case.execute(
         SearchDocumentsInput(
           query=query.strip(),
@@ -75,22 +90,32 @@ def build_langgraph_tools(
         )
       )
       if not output.results:
-        return "Không tìm thấy đoạn tài liệu nào khớp với truy vấn."
+        return "Không tìm thấy đoạn tài liệu nào khớp với truy vấn.", []
+      sources: list[SourceRef] = [
+        SourceRef(
+          doc_id=item.doc_id,
+          filename=item.filename,
+          chunk_index=item.chunk_index,
+          section=item.section,
+          score=round(item.score, 4),
+        )
+        for item in output.results
+      ]
       joined = "\n\n---\n\n".join(
         f"[{idx}] doc_id={item.doc_id} | file={item.filename} | "
         f"chunk={item.chunk_index} | section={item.section or 'N/A'} | "
         f"score={item.score:.4f}\n{item.content}"
         for idx, item in enumerate(output.results, start=1)
       )
-      return _truncate_output(joined)
+      return _truncate_output(joined, max_output_chars), sources
     except Exception as e:  # noqa: BLE001
-      return f"Lỗi khi tìm kiếm tài liệu: {e}"
+      return f"Lỗi khi tìm kiếm tài liệu: {e}", []
 
-  @tool
+  @tool(ToolName.GET_DOCUMENT_CHUNKS)
   def get_document_chunks(
     doc_id: int,
     start_chunk: int = 0,
-    limit: int = 5,
+    limit: int = DEFAULT_TOOL_LIMIT,
   ) -> str:
     """Đọc tuần tự một lát cắt các đoạn (chunk) của tài liệu theo doc_id.
     Dùng khi cần đọc tiếp các chunk liền kề sau khi tìm kiếm bằng `search_documents`,
@@ -104,7 +129,7 @@ def build_langgraph_tools(
     """
     try:
       safe_start = max(0, start_chunk)
-      safe_limit = max(1, min(limit, 10))
+      safe_limit = max(MIN_TOOL_LIMIT, min(limit, MAX_TOOL_LIMIT))
       chunk_slice = get_chunks_use_case.execute(
         GetDocumentChunksInput(
           doc_id=doc_id,
@@ -135,7 +160,7 @@ def build_langgraph_tools(
         f"{chunk.content}"
         for chunk in chunk_slice.chunks
       )
-      return _truncate_output(f"{header} | {progress}\n\n{body}")
+      return _truncate_output(f"{header} | {progress}\n\n{body}", max_output_chars)
     except Exception as e:  # noqa: BLE001
       return f"Lỗi khi lấy chunk tài liệu: {e}"
 

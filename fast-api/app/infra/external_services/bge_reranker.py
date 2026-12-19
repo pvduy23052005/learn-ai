@@ -36,6 +36,7 @@ class BgeReranker(AbstractReranker):
       logger.info("Đang tải Cross-Encoder reranker (float16): %s", self._model_name)
       self._model = CrossEncoder(
         self._model_name,
+        activation_fn=torch.nn.Identity(),
         model_kwargs={"torch_dtype": torch.float16},
       )
     return self._model

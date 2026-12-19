@@ -262,6 +262,35 @@ class TestSearchDocumentsUseCase(unittest.TestCase):
     fallback = reranker.rerank("VM1 làm gì?", candidates, top_n=1)
     self.assertEqual([r.chunk_index for r in fallback], [0])
 
+  def test_bge_reranker_loads_cross_encoder_with_identity_activation(self) -> None:
+    import sys
+    import types
+    from unittest.mock import patch
+
+    fake_identity_cls = MagicMock(name="Identity")
+    fake_identity_instance = MagicMock(name="identity_instance")
+    fake_identity_cls.return_value = fake_identity_instance
+    fake_torch = types.SimpleNamespace(
+      float16="float16",
+      nn=types.SimpleNamespace(Identity=fake_identity_cls),
+    )
+    fake_cross_encoder = MagicMock(name="CrossEncoder")
+    fake_st = types.SimpleNamespace(CrossEncoder=fake_cross_encoder)
+
+    reranker = BgeReranker(model_name="BAAI/bge-reranker-v2-m3")
+    with patch.dict(
+      sys.modules,
+      {"torch": fake_torch, "sentence_transformers": fake_st},
+    ):
+      loaded = reranker._get_model()
+
+    self.assertIs(loaded, fake_cross_encoder.return_value)
+    fake_cross_encoder.assert_called_once_with(
+      "BAAI/bge-reranker-v2-m3",
+      activation_fn=fake_identity_instance,
+      model_kwargs={"torch_dtype": "float16"},
+    )
+
   def test_search_endpoint_returns_results_and_validates_blank_query(self) -> None:
     results: list[VectorSearchResult] = [
       make_result(doc_id=1, chunk_index=0, score=0.95, content="FastAPI guide")

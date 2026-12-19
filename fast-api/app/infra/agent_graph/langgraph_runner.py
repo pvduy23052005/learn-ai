@@ -12,6 +12,7 @@ from langchain_core.tools import BaseTool
 from langgraph.errors import GraphRecursionError
 
 from app.application.abstractions.agent_runner import (
+  DEFAULT_AGENT_MAX_STEPS,
   AbstractAgentRunner,
   AgentStreamEvent,
   AgentTokenEvent,
@@ -24,7 +25,6 @@ from app.infra.agent_graph.graph import build_agent_graph
 
 
 class LangGraphAgentRunner(AbstractAgentRunner):
-  """Chạy LangGraph ReAct và stream các SSE events ra Use Case."""
 
   def __init__(
     self,
@@ -38,16 +38,24 @@ class LangGraphAgentRunner(AbstractAgentRunner):
     self,
     history: list[ChatMessage],
     question: str,
-    max_steps: int = 5,
+    max_steps: int = DEFAULT_AGENT_MAX_STEPS,
   ) -> Iterator[AgentStreamEvent]:
     input_msgs = self._to_input_messages(history, question)
     step_num = 0
     has_emitted_text = False
 
+    initial_state = {
+      "messages": input_msgs,
+      "question": question,
+      "search_attempts": 0,
+      "best_score": 0.0,
+      "sources": [],
+    }
+
     try:
       for mode, chunk in self._graph.stream(
-        {"messages": input_msgs},
-        config={"recursion_limit": max_steps * 2 + 2},
+        initial_state,
+        config={"recursion_limit": max_steps * 3 + 2},
         stream_mode=["updates", "messages"],
       ):
         if mode == "messages":

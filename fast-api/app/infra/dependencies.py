@@ -135,6 +135,7 @@ def get_llm_model() -> AbstractLLMModel:
       _llm_model = OllamaLLMModel(
         base_url=settings.ollama_base_url,
         model_name=settings.ollama_chat_model,
+        temperature=settings.llm_temperature,
         timeout=settings.ollama_timeout,
         think=settings.ollama_think,
       )
@@ -142,6 +143,7 @@ def get_llm_model() -> AbstractLLMModel:
       _llm_model = GeminiLLMModel(
         api_key=settings.gemini_api_key,
         model_name=settings.gemini_chat_model,
+        temperature=settings.llm_temperature,
       )
   return _llm_model
 
@@ -224,13 +226,13 @@ def _get_langgraph_chat_model() -> BaseChatModel:
     return ChatOllama(
       base_url=settings.ollama_base_url,
       model=settings.ollama_chat_model,
-      temperature=0.2,
+      temperature=settings.llm_temperature,
       reasoning=bool(settings.ollama_think),
     )
   return ChatGoogleGenerativeAI(
     model=settings.gemini_chat_model,
     google_api_key=settings.gemini_api_key,
-    temperature=0.2,
+    temperature=settings.llm_temperature,
   )
 
 
@@ -244,6 +246,7 @@ def get_agent_ask_use_case(
     get_chunks_use_case=GetDocumentChunksUseCase(
       document_repository=document_repository
     ),
+    max_output_chars=settings.agent_tool_output_chars,
   )
   runner = LangGraphAgentRunner(
     llm=_get_langgraph_chat_model(),
@@ -253,4 +256,5 @@ def get_agent_ask_use_case(
   return AgentAskUseCase(
     agent_runner=runner,
     conversation_repository=PostgresConversationRepository(session=session),
+    history_limit=settings.agent_history_limit,
   )

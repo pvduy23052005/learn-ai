@@ -2,6 +2,10 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from app.application.abstractions.agent_runner import (
+  DEFAULT_AGENT_MAX_STEPS,
+  DEFAULT_HISTORY_LIMIT,
+  MAX_AGENT_STEPS,
+  MIN_AGENT_STEPS,
   AbstractAgentRunner,
   AgentStreamEvent,
   AgentTokenEvent,
@@ -12,16 +16,12 @@ from app.application.abstractions.conversation_repository import (
 from app.domain.conversation import ChatMessage
 from app.domain.exceptions import BadRequestError, NotFoundError
 
-_MIN_STEPS: int = 1
-_MAX_STEPS: int = 10
-_DEFAULT_HISTORY_LIMIT: int = 6
-
 
 @dataclass(frozen=True)
 class AgentAskInput:
   question: str
   conversation_id: str | None = None
-  max_steps: int = 5
+  max_steps: int = DEFAULT_AGENT_MAX_STEPS
 
 
 @dataclass(frozen=True)
@@ -35,7 +35,7 @@ class AgentAskUseCase:
     self,
     agent_runner: AbstractAgentRunner,
     conversation_repository: AbstractConversationRepository,
-    history_limit: int = _DEFAULT_HISTORY_LIMIT,
+    history_limit: int = DEFAULT_HISTORY_LIMIT,
   ):
     self.agent_runner = agent_runner
     self.conversation_repository = conversation_repository
@@ -76,9 +76,9 @@ class AgentAskUseCase:
     question = agent_input.question.strip()
     if not question:
       raise BadRequestError("Câu hỏi không được để trống")
-    if not (_MIN_STEPS <= agent_input.max_steps <= _MAX_STEPS):
+    if not (MIN_AGENT_STEPS <= agent_input.max_steps <= MAX_AGENT_STEPS):
       raise BadRequestError(
-        f"max_steps phải nằm trong khoảng {_MIN_STEPS} đến {_MAX_STEPS}"
+        f"max_steps phải nằm trong khoảng {MIN_AGENT_STEPS} đến {MAX_AGENT_STEPS}"
       )
 
     conversation_id = self._resolve_conversation_id(

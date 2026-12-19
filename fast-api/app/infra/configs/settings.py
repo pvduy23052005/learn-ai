@@ -17,6 +17,7 @@ class Settings(BaseSettings):
   debug: bool = True
   host: str = "127.0.0.1"
   port: int = 8000
+  cors_origins: list[str] = ["*"]
 
   qdrant_url: str = "http://localhost:6333"
   qdrant_api_key: str = ""
@@ -32,10 +33,14 @@ class Settings(BaseSettings):
   reranker_model_name: str = "BAAI/bge-reranker-v2-m3"
 
   llm_provider: Literal["gemini", "ollama"] = "ollama"
+  llm_temperature: float = 0.2
   ollama_base_url: str = "http://localhost:11434"
   ollama_chat_model: str = "qwen3:4b"
   ollama_timeout: float = 120.0
   ollama_think: bool | None = False
+
+  agent_history_limit: int = 6
+  agent_tool_output_chars: int = 4000
 
 
 settings = Settings()
