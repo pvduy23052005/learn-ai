@@ -45,3 +45,9 @@ class DocumentSummary:
   total_chunks: int
   created_at: datetime | None = None
   updated_at: datetime | None = None
+
+
+@dataclass(frozen=True)
+class DocumentChunkSlice:
+  document: DocumentSummary
+  chunks: list[DocumentChunk]

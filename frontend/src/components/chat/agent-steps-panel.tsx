@@ -20,6 +20,7 @@ interface AgentStepsPanelProps {
 const TOOL_LABELS: Record<string, string> = {
   search_documents: "Tìm kiếm tài liệu",
   list_documents: "Liệt kê tài liệu",
+  get_document_detail: "Đọc chi tiết tài liệu",
 };
 
 function getFriendlyToolLabel(toolName: string): string {

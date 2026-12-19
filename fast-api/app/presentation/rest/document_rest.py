@@ -20,7 +20,10 @@ from app.application.use_cases.extract_clean_use_case import (
   ExtractedDocumentOutput,
   UploadedFileInput,
 )
-from app.application.use_cases.get_document_use_case import GetDocumentUseCase
+from app.application.use_cases.get_document_chunks_use_case import (
+  GetDocumentChunksInput,
+  GetDocumentChunksUseCase,
+)
 from app.application.use_cases.list_documents_use_case import (
   ListDocumentsInput,
   ListDocumentsOutput,
@@ -35,13 +38,13 @@ from app.application.use_cases.search_documents_use_case import (
   SearchDocumentsOutput,
   SearchDocumentsUseCase,
 )
-from app.domain.document import Document, DocumentChunk
+from app.domain.document import DocumentChunk, DocumentChunkSlice
 from app.infra.dependencies import (
   get_ask_documents_use_case,
   get_chunk_text_use_case,
   get_delete_document_use_case,
   get_extract_and_clean_use_case,
-  get_get_document_use_case,
+  get_get_document_chunks_use_case,
   get_list_documents_use_case,
   get_save_document_and_vectors_use_case,
   get_search_documents_use_case,
@@ -181,10 +184,31 @@ def list_documents(
 @router.get("/{doc_id}", response_model=DocumentDetailResponse, status_code=200)
 def get_document(
   doc_id: Annotated[int, Path(ge=1)],
-  get_use_case: Annotated[GetDocumentUseCase, Depends(get_get_document_use_case)],
+  get_chunks_use_case: Annotated[
+    GetDocumentChunksUseCase, Depends(get_get_document_chunks_use_case)
+  ],
+  start_chunk: Annotated[int, Query(ge=0)] = 0,
+  limit: Annotated[int, Query(ge=1, le=50)] = 10,
 ):
-  document: Document = get_use_case.execute(doc_id)
-  return document
+  chunk_slice: DocumentChunkSlice = get_chunks_use_case.execute(
+    GetDocumentChunksInput(
+      doc_id=doc_id,
+      start_chunk=start_chunk,
+      limit=limit,
+    )
+  )
+  doc = chunk_slice.document
+  return {
+    "id": doc.id,
+    "filename": doc.filename,
+    "content_type": doc.content_type,
+    "size": doc.size,
+    "version": doc.version,
+    "total_chunks": doc.total_chunks,
+    "created_at": doc.created_at,
+    "updated_at": doc.updated_at,
+    "chunks": chunk_slice.chunks,
+  }
 
 
 @router.delete("/{doc_id}", response_model=DeleteDocumentResponse, status_code=200)

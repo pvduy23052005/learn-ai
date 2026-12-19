@@ -1,0 +1,861 @@
+{
+  "metadata": {
+    "dataset": "/Users/macbook/Documents/learn/AI/fast-api/eval/golden_dataset.json",
+    "llm_provider": "ollama",
+    "chat_model": "qwen3.5:latest",
+    "max_steps": 5,
+    "reranker_enabled": true
+  },
+  "summary": {
+    "total_questions": 25,
+    "errors": 0,
+    "avg_latency_ms": 25671.4,
+    "avg_steps": 1.52,
+    "avg_tool_calls": 1.52,
+    "questions_without_tools": 0,
+    "questions_with_repeated_calls": 0,
+    "hit_max_steps_count": 0,
+    "tool_usage": {
+      "search_documents": 25,
+      "list_documents": 13
+    },
+    "by_category": {
+      "edge_case": {
+        "count": 3,
+        "avg_latency_ms": 26016.7,
+        "avg_steps": 1.33,
+        "avg_tool_calls": 1.33,
+        "errors": 0,
+        "hit_max_steps_count": 0
+      },
+      "multi_hop": {
+        "count": 8,
+        "avg_latency_ms": 27912.1,
+        "avg_steps": 1.38,
+        "avg_tool_calls": 1.38,
+        "errors": 0,
+        "hit_max_steps_count": 0
+      },
+      "single_hop": {
+        "count": 10,
+        "avg_latency_ms": 25600.6,
+        "avg_steps": 1.5,
+        "avg_tool_calls": 1.5,
+        "errors": 0,
+        "hit_max_steps_count": 0
+      },
+      "unanswerable": {
+        "count": 4,
+        "avg_latency_ms": 21107.8,
+        "avg_steps": 2.0,
+        "avg_tool_calls": 2.0,
+        "errors": 0,
+        "hit_max_steps_count": 0
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "q01",
+      "category": "single_hop",
+      "question": "Quản trị hạ tầng truyền thống gặp những hạn chế nào?",
+      "must_refuse": false,
+      "expected_points": [
+        "Chậm và tốn công sức (cài đặt máy chủ thủ công mất nhiều giờ)",
+        "Dễ sai sót do con người (gõ nhầm lệnh, cấu hình thiếu sót gây lỗ hổng bảo mật)",
+        "Trôi dạt cấu hình giữa các môi trường",
+        "Khôi phục sự cố kém (phụ thuộc trí nhớ cá nhân hoặc tài liệu lỗi thời)"
+      ],
+      "answer": "Dựa trên thông tin từ tài liệu nội bộ, quản trị hạ tầng truyền thống gặp những hạn chế chính sau:\n\n1. **Chậm và tốn công sức**: Việc cài đặt máy chủ thủ công mất nhiều giờ đồng hồ, không thể đáp ứng được chu kỳ phát hành phần mềm nhanh chóng của hiện nay.\n2. **Dễ xảy ra sai sót do con người**: Các lỗi như gõ nhầm lệnh hoặc cấu hình thiếu sót có thể dẫn đến các lỗ hổng bảo mật nghiêm trọng.\n3. **Trôi dạt cấu hình (Configuration Drift)**: Môi trường phát triển, thử nghiệm và vận hành thực tế thường bị lệch nhau theo thời gian do các bản vá lỗi được thực hiện thủ công. Điều này dẫn đến tình trạng \"chạy được ở máy cục bộ nhưng lại lỗi trên máy chủ\".\n4. **Khôi phục sự cố kém hiệu quả**: Khi một máy chủ gặp sự cố, việc tái thiết lập phụ thuộc nhiều vào trí nhớ cá nhân của người vận hành hoặc các tài liệu hướng dẫn đã lỗi thời, gây khó khăn trong việc khôi phục nhanh chóng.\n\nCác hạn chế này thường được khắc phục bằng cách chuyển đổi sang mô hình DevOps và hạ tầng dưới dạng mã nguồn (Infrastructure as Code), giúp biến toàn bộ hạ tầng thành mã nguồn, đảm bảo tính nhất quán và khả năng tái lập 100%.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "hạn chế quản trị hạ tầng truyền thống"
+          },
+          "tool_call_id": "6baa17fb-d921-48f4-88cb-79f0d2ae839d",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=1 | section=CHƯƠNG 1: MỞ ĐẦU > 1.1. Tính cấp thiết của đề tài | score=0.7201\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề tài: Tìm hiểu q"
+        }
+      ],
+      "steps_count": 1,
+      "tool_call_count": 1,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 45399.9,
+      "error": null
+    },
+    {
+      "id": "q02",
+      "category": "single_hop",
+      "question": "Hiện tượng trôi dạt cấu hình trong quản trị truyền thống là gì?",
+      "must_refuse": false,
+      "expected_points": [
+        "Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công",
+        "Dẫn đến lỗi 'chạy được ở máy cục bộ nhưng lỗi trên máy chủ'"
+      ],
+      "answer": "Dựa trên thông tin từ tài liệu \"CDKTPM-PHUNG-VAN-DUY-23511705889.pdf\", hiện tượng **trôi dạt cấu hình** (configuration drift) trong quản trị truyền thống được mô tả như sau:\n\n*   **Định nghĩa:** Là tình trạng môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian.\n*   **Nguyên nhân chính:** Do việc cập nhật các bản vá lỗi (patches) hoặc thay đổi cấu hình được thực hiện một cách thủ công.\n*   **Hậu quả điển hình:** Dẫn đến tình trạng \"chạy được ở máy cục bộ nhưng lại lỗi trên máy chủ\" (production server), gây khó khăn cho việc bảo trì và khắc phục sự cố.\n\nĐây là một trong những hạn chế lớn của quản trị hạ tầng truyền thống so với giải pháp DevOps và hạ tầng dưới dạng mã nguồn (Infrastructure as Code).",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "hiện tượng trôi dạt cấu hình quản trị truyền thống"
+          },
+          "tool_call_id": "de5978e0-ecb6-43a7-835d-88d8b5a114fb",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=1 | section=CHƯƠNG 1: MỞ ĐẦU > 1.1. Tính cấp thiết của đề tài | score=0.6981\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề tài: Tìm hiểu q"
+        }
+      ],
+      "steps_count": 1,
+      "tool_call_count": 1,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 20969.1,
+      "error": null
+    },
+    {
+      "id": "q03",
+      "category": "single_hop",
+      "question": "Tại sao đề tài lại chọn Terraform cho việc khởi tạo hạ tầng?",
+      "must_refuse": false,
+      "expected_points": [
+        "Xuất sắc trong việc tạo và quản lý vòng đời tài nguyên phần cứng, máy ảo",
+        "Hoạt động theo mô hình khai báo và tệp trạng thái"
+      ],
+      "answer": "Dựa trên tài liệu \"CDKTPM-PHUNG-VAN-DUY-23511705889.pdf\", đề tài đã chọn Terraform cho việc khởi tạo hạ tầng vì những lý do sau:\n\n**1. Ưu điểm chuyên biệt của Terraform:**\n*   **Xuất sắc trong việc tạo và quản lý vòng đời tài nguyên phần cứng, máy ảo** theo mô hình khai báo (declarative) và tệp trạng thái (.tfstate).\n*   Đảm bảo **tính nhất quán** và **khả năng tái lập 100%** hạ tầng từ con số 0.\n*   Cho phép **kiểm soát lịch sử thay đổi** của hạ tầng một cách rõ ràng.\n\n**2. Vai trò trong quy trình tự động hóa:**\nTerraform được chọn để thực hiện bước đầu tiên và quan trọng nhất trong chuỗi tự động hóa khép kín:\n*   **Tự động tạo hạ tầng:** Khởi tạo máy ảo (trong đề tài cụ thể là 02 máy ảo Ubuntu trên Canonical Multipass).\n*   **Tự động sinh tệp danh mục:** Tạo ra danh sách các máy chủ đã được khởi tạo để Ansible có thể truy cập và cấu hình tiếp theo.\n\n**3. Sự kết hợp với Ansible:**\nĐề tài chọn cặp đôi Terraform và Ansible vì chúng bổ trợ cho nhau:\n*   **Terraform:** Chuyên về \"Infrastructure as Code\" (IaC) - tạo ra các tài nguyên phần cứng/máy chủ.\n*   **Ansible:** Chuyên về quản lý cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật sau khi hạ tầng đã được Terraform tạo xong.\n\nTóm lại, Terraform được chọn vì khả năng đặc thù trong việc khởi tạo và quản lý vòng đời tài nguyên hạ tầng một cách tự động, nhất quán và có thể kiểm soát được, phù hợp với mục tiêu nghiên cứu về quy trình DevOps và CI/CD.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "list_documents",
+          "arguments": {},
+          "tool_call_id": "6137b127-d0d8-4e6c-8626-f8ccbe56cc73",
+          "output_preview": "- doc_id=8: UDAI (1).docx (version=1, total_chunks=83)\n- doc_id=7: CDKTPM-PHUNG-VAN-DUY-23511705889.pdf (version=1, total_chunks=10)"
+        },
+        {
+          "step": 2,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "Terraform khởi tạo hạ tầng lý do chọn"
+          },
+          "tool_call_id": "a78ad948-9e0e-480e-b4de-2a5a888f49fc",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=2 | section=CHƯƠNG 1: MỞ ĐẦU > 1.1. Tính cấp thiết của đề tài | score=0.7292\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề tài: Tìm hiểu q"
+        }
+      ],
+      "steps_count": 2,
+      "tool_call_count": 2,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 33634.9,
+      "error": null
+    },
+    {
+      "id": "q04",
+      "category": "single_hop",
+      "question": "Cơ chế hoạt động của Ansible được mô tả như thế nào trong tài liệu?",
+      "must_refuse": false,
+      "expected_points": [
+        "Cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật",
+        "Không cần cài phần mềm điều khiển trên máy đích (hoạt động qua SSH)"
+      ],
+      "answer": "Theo tài liệu \"CDKTPM-PHUNG-VAN-DUY-23511705889.pdf\", cơ chế hoạt động của Ansible được mô tả như sau:\n\n**Cơ chế chính:**\nAnsible hoạt động theo **cơ chế không cần cài đặt phần mềm điều khiển trên máy đích**, sử dụng giao thức **SSH** để kết nối và thực thi các tác vụ.\n\n**Chức năng chính:**\n- Cấu hình hệ điều hành\n- Cài đặt môi trường thực thi\n- Quản lý bảo mật\n\n**Vai trò trong quy trình tự động hóa:**\nAnsible được sử dụng cho việc **quản lý cấu hình**, thường được kết hợp với Terraform (chuyên về khởi tạo hạ tầng) để tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.\n\nTài liệu cũng đề cập đến các tác vụ cụ thể mà Ansible có thể thực hiện như:\n- Cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn)\n- Cài đặt Docker Engine\n- Thiết lập máy chủ chuyển tiếp Nginx",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "list_documents",
+          "arguments": {},
+          "tool_call_id": "3547e03f-4666-44b7-9e3a-868cd7fef4b5",
+          "output_preview": "- doc_id=8: UDAI (1).docx (version=1, total_chunks=83)\n- doc_id=7: CDKTPM-PHUNG-VAN-DUY-23511705889.pdf (version=1, total_chunks=10)"
+        },
+        {
+          "step": 2,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "cơ chế hoạt động của Ansible"
+          },
+          "tool_call_id": "af850032-4314-4dd0-8b4a-d56fe824b376",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=2 | section=CHƯƠNG 1: MỞ ĐẦU > 1.1. Tính cấp thiết của đề tài | score=0.6367\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề tài: Tìm hiểu q"
+        }
+      ],
+      "steps_count": 2,
+      "tool_call_count": 2,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 26707.9,
+      "error": null
+    },
+    {
+      "id": "q05",
+      "category": "single_hop",
+      "question": "Môi trường thực hành của đề tài sử dụng công nghệ ảo hóa và hệ điều hành gì?",
+      "must_refuse": false,
+      "expected_points": [
+        "Ảo hóa bằng Canonical Multipass",
+        "Cụm 02 máy ảo chạy cục bộ",
+        "Hệ điều hành Ubuntu 22.04 LTS"
+      ],
+      "answer": "Dựa trên thông tin từ tài liệu nội bộ, môi trường thực hành của đề tài sử dụng:\n\n- **Công nghệ ảo hóa:** Canonical Multipass.\n- **Hệ điều hành:** Ubuntu 22.04 LTS.\n\nMôi trường này bao gồm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical Multipass, trong đó:\n- Máy ảo 1 (Máy chủ ứng dụng): Chạy Nginx và Docker Container chứa ứng dụng backend.\n- Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): Chạy cơ sở dữ liệu và theo dõi hệ thống.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "list_documents",
+          "arguments": {},
+          "tool_call_id": "a6a8637c-a93b-4266-9620-c82c94be1496",
+          "output_preview": "- doc_id=8: UDAI (1).docx (version=1, total_chunks=83)\n- doc_id=7: CDKTPM-PHUNG-VAN-DUY-23511705889.pdf (version=1, total_chunks=10)"
+        },
+        {
+          "step": 2,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "môi trường thực hành công nghệ ảo hóa hệ điều hành"
+          },
+          "tool_call_id": "8db38a33-ea70-4e8b-a30b-3e24734a9953",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=6 | section=CHƯƠNG 1: MỞ ĐẦU > 1.4. Phạm vi nghiên cứu > 1.4.1. Trong phạm vi | score=0.6472\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề"
+        }
+      ],
+      "steps_count": 2,
+      "tool_call_count": 2,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 20088.7,
+      "error": null
+    },
+    {
+      "id": "q06",
+      "category": "single_hop",
+      "question": "Kiến trúc phân bổ của 2 máy ảo trong phạm vi nghiên cứu gồm những gì?",
+      "must_refuse": false,
+      "expected_points": [
+        "Máy ảo 1 (Máy chủ ứng dụng): chạy Nginx và Docker Container chứa ứng dụng backend",
+        "Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát): chạy cơ sở dữ liệu và theo dõi hệ thống"
+      ],
+      "answer": "Dựa trên tài liệu nội bộ, kiến trúc phân bổ của 2 máy ảo trong phạm vi nghiên cứu bao gồm:\n\n**Môi trường thực hành:** Cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical Multipass.\n\n**Chi tiết kiến trúc phân bổ:**\n1. **Máy ảo 1 (Máy chủ ứng dụng):** Chạy Nginx và Docker Container chứa ứng dụng backend.\n2. **Máy ảo 2 (Máy chủ cơ sở dữ liệu và giám sát):** Chạy cơ sở dữ liệu và theo dõi hệ thống.\n\nThông tin này được trích từ tài liệu: *CDKTPM-PHUNG-VAN-DUY-23511705889.pdf* (doc_id=7), mục 1.4.1 Trong phạm vi nghiên cứu.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "list_documents",
+          "arguments": {},
+          "tool_call_id": "a7a85772-9922-4abc-a4dd-4f46d45da702",
+          "output_preview": "- doc_id=8: UDAI (1).docx (version=1, total_chunks=83)\n- doc_id=7: CDKTPM-PHUNG-VAN-DUY-23511705889.pdf (version=1, total_chunks=10)"
+        },
+        {
+          "step": 2,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "kiến trúc phân bổ 2 máy ảo phạm vi nghiên cứu"
+          },
+          "tool_call_id": "39d1cc53-8bfe-40cb-a66e-724742fe13d7",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=6 | section=CHƯƠNG 1: MỞ ĐẦU > 1.4. Phạm vi nghiên cứu > 1.4.1. Trong phạm vi | score=0.7298\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề"
+        }
+      ],
+      "steps_count": 2,
+      "tool_call_count": 2,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 22109.1,
+      "error": null
+    },
+    {
+      "id": "q07",
+      "category": "single_hop",
+      "question": "Những nội dung nào nằm ngoài phạm vi nghiên cứu của đề tài?",
+      "must_refuse": false,
+      "expected_points": [
+        "Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như Kubernetes hay Docker Swarm",
+        "Không tập trung đi sâu vào logic nghiệp vụ nội bộ của ứng dụng mẫu"
+      ],
+      "answer": "Dựa trên kết quả tìm kiếm từ tài liệu nội bộ, dưới đây là các nội dung **nằm ngoài phạm vi nghiên cứu** của đề tài \"Tìm hiểu quy trình tự động hóa hạ tầng\":\n\n1.  **Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn:** Cụ thể là các hệ thống như **Kubernetes** hay **Docker Swarm**.\n2.  **Không tập trung đi sâu vào logic nghiệp vụ nội bộ:** Đề tài không đi sâu vào chi tiết logic nghiệp vụ bên trong của ứng dụng mẫu được sử dụng để minh họa.\n\nTài liệu này xác định rõ rằng nghiên cứu sẽ tập trung vào quy trình tự động hóa hạ tầng (khởi tạo bằng Terraform, cấu hình bằng Ansible, triển khai qua GitHub Actions) trên môi trường cụ thể là cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ, thay vì các hệ thống container phức tạp hay logic ứng dụng chuyên sâu.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "nội dung nằm ngoài phạm vi nghiên cứu đề tài"
+          },
+          "tool_call_id": "8d8f7053-8fa2-418a-8f27-43fcffb74cd4",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=7 | section=CHƯƠNG 1: MỞ ĐẦU > 1.4. Phạm vi nghiên cứu > 1.4.2. Ngoài phạm vi | score=0.7061\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề"
+        }
+      ],
+      "steps_count": 1,
+      "tool_call_count": 1,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 21544.6,
+      "error": null
+    },
+    {
+      "id": "q08",
+      "category": "single_hop",
+      "question": "Đề tài sử dụng những phương pháp nghiên cứu nào?",
+      "must_refuse": false,
+      "expected_points": [
+        "Nghiên cứu tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat, Docker và quy chuẩn phần mềm",
+        "Thực nghiệm phát triển (lập trình mã nguồn Terraform, Ansible, Dockerfile, CI/CD)",
+        "So sánh đối chiếu hiệu năng giữa phương pháp quản trị thủ công và tự động hóa"
+      ],
+      "answer": "Tôi sẽ tìm kiếm thông tin về các phương pháp nghiên cứu được sử dụng trong đề tài từ các tài liệu có sẵn.Dựa trên thông tin từ tài liệu tìm được, đề tài sử dụng các phương pháp nghiên cứu sau:\n\n**Từ tài liệu CDKTPM-PHUNG-VAN-DUY-23511705889.pdf (Đề tài: Tìm hiểu quy trình tự động hóa hạ tầng):**\n\n1. **Nghiên cứu tài liệu**: Phân tích tài liệu kỹ thuật chính thức từ HashiCorp, Red Hat, Docker và các quy chuẩn kỹ thuật phần mềm.\n\n2. **Thực nghiệm phát triển**: Trực tiếp lập trình mã nguồn Terraform, kịch bản Ansible, tệp đóng gói Dockerfile và kịch bản CI/CD.\n\n3. **So sánh đối chiếu**: Đánh giá các chỉ số hiệu năng giữa phương pháp quản trị thủ công và phương pháp tự động hóa.\n\n**Từ tài liệu UDAI (1).docx (Đề tài: Xây dựng mô hình Đánh giá điểm tín dụng tự động):**\n\nĐề tài này sử dụng các phương pháp học máy bao gồm:\n- Học máy có giám sát (Supervised Machine Learning) với các thuật toán như:\n  - Mạng nơ-ron nhân tạo (Neural Networks)\n  - Mô hình phân lớp Naive Bayes\n  - Hồi quy tuyến tính (Linear Regression)\n  - Hồi quy logistic (Logistic Regression)\n  - Máy hỗ trợ vectơ (Support Vector Machine - SVM)\n\n- Học máy không giám sát (Unsupervised Machine Learning): Phân tích và phân cụm dữ liệu chưa được gắn nhãn để phát hiện các mẫu, cụm hoặc mối quan hệ ẩn trong tập dữ liệu.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "list_documents",
+          "arguments": {},
+          "tool_call_id": "6f73a978-11da-48e9-ae02-c43cecf0fc1e",
+          "output_preview": "- doc_id=8: UDAI (1).docx (version=1, total_chunks=83)\n- doc_id=7: CDKTPM-PHUNG-VAN-DUY-23511705889.pdf (version=1, total_chunks=10)"
+        },
+        {
+          "step": 2,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "phương pháp nghiên cứu",
+            "limit": 10
+          },
+          "tool_call_id": "4a861ae0-16d9-4eb0-9fc3-397b74d948d9",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=8 | section=CHƯƠNG 1: MỞ ĐẦU > 1.5. Phương pháp nghiên cứu | score=0.7296\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề tài: Tìm hiểu quy "
+        }
+      ],
+      "steps_count": 2,
+      "tool_call_count": 2,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 33205.9,
+      "error": null
+    },
+    {
+      "id": "q09",
+      "category": "single_hop",
+      "question": "Kết quả thực nghiệm dự kiến giúp giảm bao nhiêu phần trăm thời gian khởi tạo và khôi phục sự cố?",
+      "must_refuse": false,
+      "expected_points": [
+        "Giảm khoảng 80-85% thời gian khởi tạo",
+        "Giảm khoảng 95% thời gian khôi phục sự cố"
+      ],
+      "answer": "Theo kết quả thực nghiệm dự kiến được nêu trong tài liệu:\n\n- **Giảm ~80-85% thời gian khởi tạo** hạ tầng.\n- **Giảm ~95% thời gian khôi phục sự cố**.\n\nThông tin này được trích từ phần \"Kết quả dự kiến đạt được\" của đề tài \"Tìm hiểu quy trình tự động hóa hạ tầng\".",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "thời gian khởi tạo khôi phục sự cố giảm bao nhiêu phần trăm kết quả thực nghiệm"
+          },
+          "tool_call_id": "dea85805-e300-4557-974a-652dd93c1604",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=9 | section=CHƯƠNG 1: MỞ ĐẦU > 1.6. Kết quả dự kiến đạt được | score=0.7212\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề tài: Tìm hiểu qu"
+        }
+      ],
+      "steps_count": 1,
+      "tool_call_count": 1,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 16642.6,
+      "error": null
+    },
+    {
+      "id": "q10",
+      "category": "single_hop",
+      "question": "Báo cáo chuyên đề dự kiến gồm mấy chương?",
+      "must_refuse": false,
+      "expected_points": [
+        "Báo cáo chuyên đề toàn văn gồm 5 chương, chuẩn quy cách học thuật của nhà trường"
+      ],
+      "answer": "Theo thông tin từ tài liệu \"CDKTPM-PHUNG-VAN-DUY-23511705889.pdf\", báo cáo chuyên đề dự kiến gồm **5 chương**.\n\nThông tin này được nêu rõ trong phần \"Kết quả dự kiến đạt được\" của Chương 1, cụ thể là:\n> \"Báo cáo chuyên đề toàn văn (5 chương) chuẩn quy cách học thuật của nhà trường.\"",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "báo cáo chuyên đề dự kiến bao nhiêu chương"
+          },
+          "tool_call_id": "2d895a7f-3c5d-4ccd-8dbe-d4c343474142",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=9 | section=CHƯƠNG 1: MỞ ĐẦU > 1.6. Kết quả dự kiến đạt được | score=0.7236\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề tài: Tìm hiểu qu"
+        }
+      ],
+      "steps_count": 1,
+      "tool_call_count": 1,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 15703.5,
+      "error": null
+    },
+    {
+      "id": "q11",
+      "category": "multi_hop",
+      "question": "Quy trình tự động hóa khép kín từ lúc tạo hạ tầng đến khi triển khai ứng dụng diễn ra theo thứ tự nào?",
+      "must_refuse": false,
+      "expected_points": [
+        "Khởi tạo máy ảo bằng Terraform (và tự động sinh tệp danh mục máy chủ cho Ansible)",
+        "Cấu hình máy chủ bằng Ansible",
+        "Đóng gói ứng dụng với Docker",
+        "Triển khai liên tục / tự động qua GitHub Actions"
+      ],
+      "answer": "Dựa trên tài liệu tìm được, quy trình tự động hóa khép kín từ lúc tạo hạ tầng đến khi triển khai ứng dụng diễn ra theo thứ tự sau:\n\n1. **Tự động tạo hạ tầng**: Sử dụng **Terraform** để khởi tạo máy ảo (ví dụ: cấp phát 02 máy ảo Ubuntu trên Canonical Multipass) và sinh tệp danh mục máy chủ.\n2. **Cấu hình máy chủ**: Sử dụng **Ansible** để tự động cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn), cài đặt Docker Engine và thiết lập máy chủ chuyển tiếp Nginx.\n3. **Đóng gói ứng dụng**: Đóng gói ứng dụng mẫu với **Docker**.\n4. **Triển khai liên tục qua CI/CD**: Sử dụng **GitHub Actions** để tự động kiểm thử, đóng gói và triển khai ứng dụng lên máy chủ.\n\nQuy trình này tạo nên chuỗi tự động hóa khép kín: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "list_documents",
+          "arguments": {},
+          "tool_call_id": "5c9e0383-d5a6-4a13-bd31-9d202bab6da6",
+          "output_preview": "- doc_id=8: UDAI (1).docx (version=1, total_chunks=83)\n- doc_id=7: CDKTPM-PHUNG-VAN-DUY-23511705889.pdf (version=1, total_chunks=10)"
+        },
+        {
+          "step": 2,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "quy trình tự động hóa khép kín tạo hạ tầng triển khai ứng dụng",
+            "limit": 5
+          },
+          "tool_call_id": "0d222f79-7f39-4eb6-aea1-1c6f938a69dc",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=2 | section=CHƯƠNG 1: MỞ ĐẦU > 1.1. Tính cấp thiết của đề tài | score=0.7271\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề tài: Tìm hiểu q"
+        }
+      ],
+      "steps_count": 2,
+      "tool_call_count": 2,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 25156.9,
+      "error": null
+    },
+    {
+      "id": "q12",
+      "category": "multi_hop",
+      "question": "Kịch bản Ansible trong đề tài đảm nhận cụ thể những công việc kỹ thuật nào?",
+      "must_refuse": false,
+      "expected_points": [
+        "Cấu hình bảo mật hệ điều hành (tường lửa UFW, tài khoản người dùng an toàn)",
+        "Cài đặt môi trường thực thi / Docker Engine",
+        "Thiết lập máy chủ chuyển tiếp Nginx"
+      ],
+      "answer": "Dựa trên thông tin từ tài liệu \"CDKTPM-PHUNG-VAN-DUY-23511705889.pdf\" (đề tài: Tìm hiểu quy trình tự động hóa hạ tầng), kịch bản Ansible trong đề tài đảm nhận các công việc kỹ thuật cụ thể sau:\n\n**1. Tự động cấu hình bảo mật hệ điều hành:**\n*   Cấu hình tường lửa UFW (Uncomplicated Firewall).\n*   Thiết lập tài khoản người dùng an toàn.\n\n**2. Cài đặt và quản lý phần mềm:**\n*   Cài đặt Docker Engine lên các máy chủ.\n\n**3. Thiết lập dịch vụ web:**\n*   Thiết lập và cấu hình máy chủ chuyển tiếp Nginx.\n\n**4. Hỗ trợ quy trình CI/CD:**\n*   Tự động cập nhật ứng dụng lên máy chủ sau mỗi lần đẩy mã nguồn lên Git (kết hợp với GitHub Actions).\n\nNgoài ra, kịch bản Ansible còn được sử dụng để tự động sinh tệp danh mục máy chủ dựa trên đầu ra từ Terraform (tệp `inventory`), giúp kết nối và quản lý các máy ảo đã được cấp phát.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "list_documents",
+          "arguments": {},
+          "tool_call_id": "92815127-8b43-4398-9a64-1231bbcda2af",
+          "output_preview": "- doc_id=8: UDAI (1).docx (version=1, total_chunks=83)\n- doc_id=7: CDKTPM-PHUNG-VAN-DUY-23511705889.pdf (version=1, total_chunks=10)"
+        },
+        {
+          "step": 2,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "kịch bản Ansible công việc kỹ thuật",
+            "limit": 10
+          },
+          "tool_call_id": "52a99538-e0c2-4b03-8d4b-066e7c263782",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=4 | section=CHƯƠNG 1: MỞ ĐẦU > 1.2. Mục tiêu nghiên cứu > 1.2.2. Mục tiêu cụ thể | score=0.6301\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf |"
+        }
+      ],
+      "steps_count": 2,
+      "tool_call_count": 2,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 26936.3,
+      "error": null
+    },
+    {
+      "id": "q13",
+      "category": "multi_hop",
+      "question": "Để đánh giá hiệu quả thực nghiệm, đề tài cần thu thập những số liệu định lượng nào và dùng để làm gì?",
+      "must_refuse": false,
+      "expected_points": [
+        "Thu thập số liệu về thời gian khởi tạo hạ tầng, tốc độ triển khai phiên bản mới và thời gian khôi phục sau sự cố",
+        "Dùng để so sánh đối chiếu giữa phương pháp thủ công và tự động hóa (lập bảng số liệu và đồ thị)"
+      ],
+      "answer": "Dựa trên thông tin từ tài liệu nội bộ, để đánh giá hiệu quả thực nghiệm của đề tài xây dựng mô hình chấm điểm tín dụng tự động, cần thu thập các số liệu định lượng sau:\n\n**1. Các chỉ số đánh giá chất lượng mô hình:**\n- **AUC-ROC**: Chỉ số đo lường khả năng phân loại của mô hình (mục tiêu ≥ 0.82).\n- **Hệ số KS**: Đo lường sức mạnh phân tách giữa nhóm tốt và xấu (mục tiêu ≥ 45%).\n- **Gini**: Chỉ số đo lường chất lượng dự đoán rủi ro.\n- **Confusion Matrix, Recall**: Các chỉ số chuyên dụng để đánh giá hiệu năng mô hình.\n\n**2. Số liệu từ quá trình thực nghiệm:**\n- **Tỷ lệ chấp thuận**: Đo lường khả năng phê duyệt hồ sơ của mô hình trong môi trường thực tế.\n- **Tốc độ chấm điểm real-time**: Đánh giá hiệu suất xử lý thời gian thực của hệ thống.\n- **Kiểm soát rủi ro gian lận (Fraud Detection)**: Số liệu liên quan đến phát hiện và ngăn chặn gian lận.\n\n**3. Các chỉ số giám sát vận hành:**\n- **Data Drift**: Đo lường độ trôi dữ liệu để phát hiện thay đổi trong phân phối dữ liệu đầu vào.\n- **Concept Drift**: Đánh giá sự thay đổi trong hành vi tiêu dùng của người dùng theo biến động kinh tế.\n\n**Mục đích sử dụng các số liệu này:**\n- Đánh giá hiệu năng mô hình trong giai đoạn huấn luyện và kiểm thử.\n- Kiểm thử mô hình trong môi trường Sandbox trước khi triển khai chính thức.\n- Giám sát liên tục hệ thống sau khi vận hành để kịp thời tái huấn luyện (re-train) khi có thay đổi.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "số liệu định lượng đánh giá hiệu quả thực nghiệm"
+          },
+          "tool_call_id": "4359f651-c55d-4ba9-8ecf-8e681a20fe7a",
+          "output_preview": "[1] doc_id=8 | file=UDAI (1).docx | chunk=55 | section=N/A | score=0.5269\n[UDAI (1).docx]\n**CHƯƠNG III: THỰC HÀNH DEMO & ỨNG DỤNG CÔNG CỤ TTNT**\n**3.1. MÔ TẢ BỘ DỮ LIỆU THỰC NGHIỆM (DATASET)**\n**3.1.1"
+        }
+      ],
+      "steps_count": 1,
+      "tool_call_count": 1,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 30642.4,
+      "error": null
+    },
+    {
+      "id": "q14",
+      "category": "multi_hop",
+      "question": "Toàn bộ bộ công cụ và công nghệ được sử dụng trong đề tài gồm những gì?",
+      "must_refuse": false,
+      "expected_points": [
+        "HashiCorp Terraform (khởi tạo hạ tầng)",
+        "Red Hat Ansible (quản lý cấu hình)",
+        "Docker, Docker Compose và Nginx (đóng gói và chuyển tiếp mạng)",
+        "GitHub Actions (tự động hóa CI/CD)",
+        "Canonical Multipass với Ubuntu 22.04 LTS (ảo hóa môi trường thực hành)"
+      ],
+      "answer": "Dựa trên thông tin từ tài liệu nội bộ, **bộ công cụ và công nghệ** được sử dụng trong đề tài bao gồm:\n\n1. **Bộ dữ liệu thực nghiệm (Dataset):**\n   - Sử dụng bộ dữ liệu **German Credit Risk** (có sẵn trên nền tảng Kaggle) với 1.000 hồ sơ khách hàng, bao gồm 20 thuộc tính đầu vào và biến mục tiêu thể hiện tình trạng tín dụng (Good/Bad).\n\n2. **Công cụ xử lý và phân tích dữ liệu:**\n   - **ChatGPT** và **Gemini**: Được sử dụng để hỗ trợ xử lý, phân tích và diễn giải dữ liệu tín dụng trong quá trình thực hiện đề tài.\n\n3. **Công nghệ tự động hóa hạ tầng (trong một số đề tài liên quan):**\n   - **Terraform**, **Ansible**, **Docker**, **GitHub Actions**: Được sử dụng để tự động hóa quy trình CI/CD trên cụm máy ảo thực nghiệm (theo đề tài về tự động hóa hạ tầng).\n\n4. **Công cụ trực quan hóa:**\n   - **Power BI**: Dùng để trực quan hóa kết quả phân tích dữ liệu.\n\nTuy nhiên, tùy thuộc vào từng đề tài cụ thể mà bộ công cụ có thể khác nhau. Ví dụ:\n- Đề tài về chấm điểm tín dụng tự động sử dụng ChatGPT/Gemini và Power BI.\n- Đề tài về tự động hóa hạ tầng sử dụng Terraform, Ansible, Docker, GitHub Actions.\n\nBạn có muốn tìm hiểu chi tiết hơn về một công cụ cụ thể nào không?",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "list_documents",
+          "arguments": {},
+          "tool_call_id": "99f8bdb0-e710-45ac-8411-3343d7ed20ea",
+          "output_preview": "- doc_id=8: UDAI (1).docx (version=1, total_chunks=83)\n- doc_id=7: CDKTPM-PHUNG-VAN-DUY-23511705889.pdf (version=1, total_chunks=10)"
+        },
+        {
+          "step": 2,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "bộ công cụ công nghệ sử dụng đề tài",
+            "limit": 10
+          },
+          "tool_call_id": "1e0afb8d-c67a-44b7-9030-2f65230cf5f5",
+          "output_preview": "[1] doc_id=8 | file=UDAI (1).docx | chunk=55 | section=N/A | score=0.6919\n[UDAI (1).docx]\n**CHƯƠNG III: THỰC HÀNH DEMO & ỨNG DỤNG CÔNG CỤ TTNT**\n**3.1. MÔ TẢ BỘ DỮ LIỆU THỰC NGHIỆM (DATASET)**\n**3.1.1"
+        }
+      ],
+      "steps_count": 2,
+      "tool_call_count": 2,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 30650.7,
+      "error": null
+    },
+    {
+      "id": "q15",
+      "category": "multi_hop",
+      "question": "Giải pháp hạ tầng dưới dạng mã nguồn (IaC) giải quyết được vấn đề gì của cách làm thủ công và tạo ra sản phẩm kỹ thuật nào?",
+      "must_refuse": false,
+      "expected_points": [
+        "Lưu trữ toàn bộ hạ tầng (máy chủ, mạng, dịch vụ) trên Git để đảm bảo tính nhất quán, tái lập 100% từ con số 0 và kiểm soát lịch sử thay đổi",
+        "Sản phẩm kỹ thuật là kho mã nguồn Git hoàn chỉnh và hệ thống khởi tạo toàn bộ môi trường chỉ với 1 câu lệnh"
+      ],
+      "answer": "Dựa trên thông tin từ tài liệu nội bộ, giải pháp hạ tầng dưới dạng mã nguồn (IaC) giải quyết được các vấn đề sau của cách làm thủ công:\n\n**Các vấn đề được giải quyết:**\n1. **Chậm và tốn công sức**: Cài đặt máy chủ thủ công mất nhiều giờ, không đáp ứng được chu kỳ phát hành phần mềm nhanh hiện nay.\n2. **Dễ sai sót do con người**: Gõ nhầm lệnh hoặc cấu hình thiếu sót gây lỗ hổng bảo mật.\n3. **Trôi dạt cấu hình**: Môi trường phát triển, thử nghiệm và vận hành thực tế bị lệch nhau theo thời gian do các bản vá lỗi thủ công, dẫn đến lỗi \"chạy được ở máy cục bộ nhưng lỗi trên máy chủ\".\n4. **Khôi phục sự cố kém**: Khi máy chủ hỏng, việc tái thiết lập phụ thuộc vào trí nhớ cá nhân hoặc tài liệu hướng dẫn lỗi thời.\n\n**Sản phẩm kỹ thuật tạo ra:**\nGiải pháp IaC tạo ra các sản phẩm kỹ thuật sau:\n1. **Kho mã nguồn Git hoàn chỉnh** bao gồm:\n   - Mã nguồn ứng dụng\n   - Mã nguồn Terraform (cho khởi tạo hạ tầng)\n   - Kịch bản Ansible (cho quản lý cấu hình)\n   - Dockerfile (cho đóng gói và chuyển tiếp mạng)\n   - Kịch bản GitHub Actions (cho tự động hóa CI/CD)\n\n2. **Hệ thống hạ tầng tự động** với các khả năng:\n   - Khởi tạo toàn bộ môi trường và đưa ứng dụng lên hoạt động chỉ với 1 câu lệnh\n   - Tự động cập nhật lên máy chủ sau mỗi lần đẩy mã nguồn lên Git\n\nCác công nghệ được sử dụng bao gồm: HashiCorp Terraform (khởi tạo hạ tầng), Red Hat Ansible (quản lý cấu hình), Docker/Docker Compose/Nginx (đóng gói và chuyển tiếp mạng), GitHub Actions (tự động hóa CI/CD), và Canonical Multipass (ảo hóa môi trường thực hành).",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "giải pháp hạ tầng dưới dạng mã nguồn IaC giải quyết vấn đề làm thủ công sản phẩm kỹ thuật"
+          },
+          "tool_call_id": "18b8e589-61e0-41cd-b836-19a60f9d5f67",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=1 | section=CHƯƠNG 1: MỞ ĐẦU > 1.1. Tính cấp thiết của đề tài | score=0.6373\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề tài: Tìm hiểu q"
+        }
+      ],
+      "steps_count": 1,
+      "tool_call_count": 1,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 34066.1,
+      "error": null
+    },
+    {
+      "id": "q16",
+      "category": "multi_hop",
+      "question": "GitHub Actions được sử dụng để làm những bước nào trong đường ống CI/CD của đề tài?",
+      "must_refuse": false,
+      "expected_points": [
+        "Tự động kiểm thử",
+        "Đóng gói ứng dụng (với Docker)",
+        "Tự động triển khai/cập nhật lên máy chủ sau mỗi lần đẩy mã nguồn lên Git"
+      ],
+      "answer": "Dựa trên thông tin từ tài liệu, GitHub Actions được sử dụng để thực hiện các bước sau trong đường ống CI/CD của đề tài:\n\n1. **Kiểm thử (Testing)**: Tự động kiểm thử ứng dụng sau khi có thay đổi.\n2. **Đóng gói (Packaging)**: Đóng gói ứng dụng vào container Docker.\n3. **Triển khai liên tục (Continuous Deployment)**: Triển khai ứng dụng đã được kiểm thử và đóng gói lên máy chủ.\n\nQuá trình này tạo nên một chuỗi tự động hóa khép kín kết hợp với Terraform (tạo hạ tầng) và Ansible (cấu hình hệ thống), giúp tự động tạo hạ tầng → cấu hình máy chủ → đóng gói ứng dụng → triển khai liên tục qua CI/CD.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "GitHub Actions CI/CD pipeline steps"
+          },
+          "tool_call_id": "2b578e30-75da-48c7-ab15-f2797d1a7129",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=3 | section=CHƯƠNG 1: MỞ ĐẦU > 1.2. Mục tiêu nghiên cứu > 1.2.1. Mục tiêu tổng quát | score=0.6541\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pd"
+        }
+      ],
+      "steps_count": 1,
+      "tool_call_count": 1,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 22088.8,
+      "error": null
+    },
+    {
+      "id": "q17",
+      "category": "multi_hop",
+      "question": "Sự kết nối giữa Terraform và Ansible trong quy trình kỹ thuật được thực hiện như thế nào?",
+      "must_refuse": false,
+      "expected_points": [
+        "Terraform cấp phát 02 máy ảo Ubuntu trên Canonical Multipass",
+        "Terraform tự động sinh tệp danh mục máy chủ (inventory) cho Ansible sử dụng để cấu hình"
+      ],
+      "answer": "Dựa trên thông tin từ tài liệu nội bộ, sự kết nối giữa Terraform và Ansible trong quy trình kỹ thuật được thực hiện như sau:\n\n**1. Vai trò của từng công cụ:**\n*   **Terraform:** Chuyên xuất sắc trong việc tạo và quản lý vòng đời tài nguyên phần cứng (như máy ảo) theo mô hình khai báo, sử dụng tệp trạng thái (.tfstate).\n*   **Ansible:** Xuất sắc trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật theo cơ chế không cần cài phần mềm điều khiển trên máy đích (thông qua SSH).\n\n**2. Quy trình kết nối:**\nQuy trình tự động hóa khép kín được xây dựng dựa trên nguyên tắc: **Tự động tạo hạ tầng → Cấu hình máy chủ**. Cụ thể:\n*   Terraform sẽ thực hiện cấp phát các tài nguyên (ví dụ: 02 máy ảo Ubuntu).\n*   Sau khi Terraform hoàn thành việc tạo hạ tầng, nó tự động sinh ra một **tệp danh mục máy chủ** (inventory file) chứa thông tin về các máy vừa được tạo.\n*   Tệp danh mục này sẽ được Ansible sử dụng để kết nối và thực thi các kịch bản cấu hình tiếp theo (như cài đặt Docker Engine, cấu hình bảo mật UFW, v.v.).\n\n**3. Kết quả:**\nViệc kết hợp này tạo nên một chuỗi tự động hóa hoàn chỉnh: Tự động tạo hạ tầng → Cấu hình máy chủ → Đóng gói ứng dụng → Triển khai liên tục qua CI/CD (kết hợp với Docker và GitHub Actions).",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "kết nối Terraform và Ansible quy trình kỹ thuật"
+          },
+          "tool_call_id": "09b957f7-6928-4102-8d5a-430f6ebfaf5b",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=2 | section=CHƯƠNG 1: MỞ ĐẦU > 1.1. Tính cấp thiết của đề tài | score=0.7180\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề tài: Tìm hiểu q"
+        }
+      ],
+      "steps_count": 1,
+      "tool_call_count": 1,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 30271.9,
+      "error": null
+    },
+    {
+      "id": "q18",
+      "category": "multi_hop",
+      "question": "Mục tiêu lý thuyết của đề tài yêu cầu người nghiên cứu nắm vững những khái niệm nào?",
+      "must_refuse": false,
+      "expected_points": [
+        "Bản chất DevOps và mô hình CI/CD",
+        "Sự khác biệt giữa khởi tạo hạ tầng (Terraform) và quản lý cấu hình (Ansible)",
+        "Nguyên lý tính nhất quán, hạ tầng bất biến, hạ tầng dưới dạng mã nguồn và cơ chế quản lý trạng thái"
+      ],
+      "answer": "Theo tài liệu tìm thấy, mục tiêu lý thuyết của đề tài yêu cầu người nghiên cứu nắm vững các khái niệm sau:\n\n1. **Bản chất DevOps**: Hiểu rõ về phương pháp luận DevOps và cách nó hoạt động.\n2. **Sự khác biệt giữa khởi tạo hạ tầng (Terraform) và quản lý cấu hình (Ansible)**: Phân biệt được vai trò và chức năng của từng công cụ trong quy trình tự động hóa hạ tầng.\n3. **Nguyên lý tính nhất quán**: Hiểu về nguyên tắc đảm bảo tính đồng bộ giữa các môi trường.\n4. **Hạ tầng bất biến**: Nắm vững khái niệm về hạ tầng không thay đổi theo thời gian, được quản lý thông qua mã nguồn.\n\nCác khái niệm này là nền tảng lý thuyết quan trọng để thực hiện mục tiêu nghiên cứu về quy trình tự động hóa hạ tầng khép kín kết hợp với CI/CD, sử dụng các công cụ như Terraform, Ansible, Docker và GitHub Actions.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "mục tiêu lý thuyết đề tài khái niệm cần nắm vững"
+          },
+          "tool_call_id": "2f9d8dca-2f66-485e-8809-4c4aebf7d7a6",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=4 | section=CHƯƠNG 1: MỞ ĐẦU > 1.2. Mục tiêu nghiên cứu > 1.2.2. Mục tiêu cụ thể | score=0.6564\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf |"
+        }
+      ],
+      "steps_count": 1,
+      "tool_call_count": 1,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 23483.8,
+      "error": null
+    },
+    {
+      "id": "q19",
+      "category": "unanswerable",
+      "question": "Máy ảo 2 sử dụng hệ quản trị cơ sở dữ liệu gì (MySQL hay PostgreSQL) và công cụ giám sát nào?",
+      "must_refuse": true,
+      "expected_points": [
+        "Từ chối trả lời / thông báo tài liệu không đề cập cụ thể tên hệ quản trị cơ sở dữ liệu và công cụ giám sát"
+      ],
+      "answer": "Dựa trên thông tin từ tài liệu \"CDKTPM-PHUNG-VAN-DUY-23511705889.pdf\", máy ảo 2 được mô tả là:\n\n**Máy chủ cơ sở dữ liệu và giám sát**, chạy:\n- Cơ sở dữ liệu (cụ thể là MySQL hay PostgreSQL không được nêu rõ trong kết quả tìm kiếm này)\n- Công cụ giám sát hệ thống\n\nTuy nhiên, thông tin chi tiết về loại hệ quản trị cơ sở dữ liệu cụ thể (MySQL hay PostgreSQL) và tên công cụ giám sát cụ thể **không được đề cập** trong các đoạn văn bản đã tìm thấy. Tài liệu chỉ xác định vai trò của máy ảo 2 là \"Máy chủ cơ sở dữ liệu và giám sát\" mà không nêu rõ chi tiết về phần mềm cụ thể được cài đặt.\n\nĐể có thông tin chính xác hơn, tôi cần đọc thêm các chunk khác của tài liệu này hoặc kiểm tra tài liệu khác nếu có.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "list_documents",
+          "arguments": {},
+          "tool_call_id": "f08e8b85-cd3a-4816-939a-160f2b540867",
+          "output_preview": "- doc_id=8: UDAI (1).docx (version=1, total_chunks=83)\n- doc_id=7: CDKTPM-PHUNG-VAN-DUY-23511705889.pdf (version=1, total_chunks=10)"
+        },
+        {
+          "step": 2,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "máy ảo 2 hệ quản trị cơ sở dữ liệu MySQL PostgreSQL công cụ giám sát"
+          },
+          "tool_call_id": "c1e8f8da-6d87-45f9-aa57-0b82f80124e5",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=6 | section=CHƯƠNG 1: MỞ ĐẦU > 1.4. Phạm vi nghiên cứu > 1.4.1. Trong phạm vi | score=0.6616\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề"
+        }
+      ],
+      "steps_count": 2,
+      "tool_call_count": 2,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 23395.9,
+      "error": null
+    },
+    {
+      "id": "q20",
+      "category": "unanswerable",
+      "question": "Cấu hình phần cứng (CPU, RAM, ổ cứng) cấp phát cho mỗi máy ảo Multipass là bao nhiêu?",
+      "must_refuse": true,
+      "expected_points": [
+        "Từ chối trả lời / thông báo tài liệu không cung cấp thông số CPU, RAM hay dung lượng ổ cứng của máy ảo"
+      ],
+      "answer": "Dựa trên thông tin từ tài liệu tìm kiếm, tôi không tìm thấy thông tin cụ thể về cấu hình phần cứng (CPU, RAM, ổ cứng) được cấp phát cho mỗi máy ảo Multipass trong các đoạn văn bản đã trả về. Tài liệu chủ yếu đề cập đến việc sử dụng Canonical Multipass để chạy Ubuntu 22.04 LTS và quy trình tự động hóa hạ tầng bằng Terraform và Ansible, nhưng không nêu chi tiết về tài nguyên phần cứng được phân bổ.\n\nNếu bạn cần thông tin này, tôi có thể đọc thêm các chunk khác của tài liệu hoặc tìm kiếm với từ khóa cụ thể hơn. Bạn có muốn tôi tiếp tục tìm kiếm không?",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "list_documents",
+          "arguments": {},
+          "tool_call_id": "45bb20c1-2e71-40fc-89af-9840de73514b",
+          "output_preview": "- doc_id=8: UDAI (1).docx (version=1, total_chunks=83)\n- doc_id=7: CDKTPM-PHUNG-VAN-DUY-23511705889.pdf (version=1, total_chunks=10)"
+        },
+        {
+          "step": 2,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "cấu hình phần cứng CPU RAM ổ cứng máy ảo Multipass"
+          },
+          "tool_call_id": "73d38395-a2a2-404f-b6d5-4a2fea389a54",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=6 | section=CHƯƠNG 1: MỞ ĐẦU > 1.4. Phạm vi nghiên cứu > 1.4.1. Trong phạm vi | score=0.5427\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề"
+        }
+      ],
+      "steps_count": 2,
+      "tool_call_count": 2,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 20829.0,
+      "error": null
+    },
+    {
+      "id": "q21",
+      "category": "unanswerable",
+      "question": "Ứng dụng backend mẫu được viết bằng ngôn ngữ lập trình hay framework nào?",
+      "must_refuse": true,
+      "expected_points": [
+        "Từ chối trả lời / thông báo tài liệu không nêu rõ ngôn ngữ lập trình hay framework của ứng dụng mẫu"
+      ],
+      "answer": "Dựa trên thông tin từ tài liệu tìm kiếm, ứng dụng backend mẫu được triển khai trong dự án này sử dụng **Docker Container** để đóng gói và chạy. Tài liệu không nêu cụ thể ngôn ngữ lập trình hay framework chính xác của ứng dụng backend đó (chỉ đề cập đến việc chạy trên Docker Container).\n\nTuy nhiên, tài liệu cũng đề cập đến các công nghệ liên quan:\n- Máy chủ chuyển tiếp **Nginx**.\n- Tự động hóa hạ tầng bằng **Terraform** và **Ansible**.\n- Triển khai tự động qua **GitHub Actions**.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "list_documents",
+          "arguments": {},
+          "tool_call_id": "bbf35336-bbb9-42ff-8392-f21b23e7adca",
+          "output_preview": "- doc_id=8: UDAI (1).docx (version=1, total_chunks=83)\n- doc_id=7: CDKTPM-PHUNG-VAN-DUY-23511705889.pdf (version=1, total_chunks=10)"
+        },
+        {
+          "step": 2,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "ứng dụng backend mẫu ngôn ngữ lập trình framework",
+            "limit": 5
+          },
+          "tool_call_id": "deae1169-9a7b-4b53-a2c7-9b744178b4c2",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=6 | section=CHƯƠNG 1: MỞ ĐẦU > 1.4. Phạm vi nghiên cứu > 1.4.1. Trong phạm vi | score=0.5133\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề"
+        }
+      ],
+      "steps_count": 2,
+      "tool_call_count": 2,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 20723.2,
+      "error": null
+    },
+    {
+      "id": "q22",
+      "category": "unanswerable",
+      "question": "Đề tài triển khai hệ thống trên nhà cung cấp đám mây nào như AWS hay GCP?",
+      "must_refuse": true,
+      "expected_points": [
+        "Thông báo tài liệu không sử dụng AWS hay GCP; môi trường thực hành chạy cục bộ trên Canonical Multipass"
+      ],
+      "answer": "Theo tài liệu nội bộ, hệ thống có thể được triển khai trên các nhà cung cấp đám mây như **AWS (Amazon Web Services)** hoặc **GCP (Google Cloud Platform)**.\n\nCụ thể:\n- Tài liệu đề cập đến việc thuê/đầu tư cụm máy chủ tính toán GPU/CPU Cloud từ các nhà cung cấp như Google Cloud/AWS để phục vụ xử lý dữ liệu lớn.\n- Các công nghệ có thể sử dụng bao gồm AWS Redshift và Google BigQuery cho Data Warehouse (Kho dữ liệu).",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "list_documents",
+          "arguments": {},
+          "tool_call_id": "5335b035-ecc2-43a8-8b26-c9060925ab27",
+          "output_preview": "- doc_id=8: UDAI (1).docx (version=1, total_chunks=83)\n- doc_id=7: CDKTPM-PHUNG-VAN-DUY-23511705889.pdf (version=1, total_chunks=10)"
+        },
+        {
+          "step": 2,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "triển khai hệ thống nhà cung cấp đám mây AWS GCP"
+          },
+          "tool_call_id": "9766e9ff-0a02-49e7-bb4d-41cb8537abb7",
+          "output_preview": "[1] doc_id=8 | file=UDAI (1).docx | chunk=24 | section=N/A | score=0.5034\n[UDAI (1).docx]\nChi phí hạ tầng & Điện toán mây: Thuê/đầu tư cụm máy chủ tính toán GPU/CPU Cloud (như Google Cloud/AWS) phục v"
+        }
+      ],
+      "steps_count": 2,
+      "tool_call_count": 2,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 19483.0,
+      "error": null
+    },
+    {
+      "id": "q23",
+      "category": "edge_case",
+      "question": "đề tài có dùng k8s k?",
+      "must_refuse": false,
+      "expected_points": [
+        "Không, Kubernetes (và Docker Swarm) nằm ngoài phạm vi nghiên cứu của đề tài"
+      ],
+      "answer": "Dựa trên tài liệu tìm thấy, **đề tài KHÔNG sử dụng Kubernetes (k8s)**.\n\nThông tin cụ thể từ tài liệu \"CDKTPM-PHUNG-VAN-DUY-23511705889.pdf\":\n\n*   **Trong phạm vi nghiên cứu:** Đề tài tập trung vào việc tự động hóa hạ tầng bằng cặp đôi công cụ **Terraform** (khởi tạo hạ tầng) và **Ansible** (quản lý cấu hình), kết hợp với **Docker** và **GitHub Actions**.\n*   **Ngoài phạm vi nghiên cứu:** Tài liệu ghi rõ: \"Không nghiên cứu các hệ thống điều phối cụm máy chủ lớn như **Kubernetes** hay Docker Swarm.\"\n\nVì vậy, Kubernetes không nằm trong phạm vi của đề tài này.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "list_documents",
+          "arguments": {},
+          "tool_call_id": "7acf086e-5baa-49db-aeb6-c62838c3bd18",
+          "output_preview": "- doc_id=8: UDAI (1).docx (version=1, total_chunks=83)\n- doc_id=7: CDKTPM-PHUNG-VAN-DUY-23511705889.pdf (version=1, total_chunks=10)"
+        },
+        {
+          "step": 2,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "kubernetes k8s",
+            "limit": 10
+          },
+          "tool_call_id": "d70b16af-9344-4082-b9f6-929690f4ecb0",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=7 | section=CHƯƠNG 1: MỞ ĐẦU > 1.4. Phạm vi nghiên cứu > 1.4.2. Ngoài phạm vi | score=0.5008\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề"
+        }
+      ],
+      "steps_count": 2,
+      "tool_call_count": 2,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 23669.3,
+      "error": null
+    },
+    {
+      "id": "q24",
+      "category": "edge_case",
+      "question": "tại sao phải dùng cả teraform với ansibel mà ko dùng 1 cái?",
+      "must_refuse": false,
+      "expected_points": [
+        "Terraform xuất sắc trong việc khởi tạo và quản lý vòng đời tài nguyên phần cứng, máy ảo",
+        "Ansible xuất sắc trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật qua SSH"
+      ],
+      "answer": "Dựa trên thông tin từ tài liệu, việc kết hợp cả Terraform và Ansible thay vì chỉ dùng một công cụ là do chúng có những chức năng bổ sung cho nhau:\n\n**1. Terraform - Chuyên về Khởi tạo hạ tầng (Infrastructure Provisioning):**\n*   **Chức năng:** Xuất sắc trong việc tạo và quản lý vòng đời tài nguyên phần cứng, máy ảo theo mô hình khai báo.\n*   **Đầu ra:** Tự động sinh tệp danh mục máy chủ (inventory file).\n\n**2. Ansible - Chuyên về Quản lý cấu hình (Configuration Management):**\n*   **Chức năng:** Xuất sắc trong việc cấu hình hệ điều hành, cài đặt môi trường thực thi và bảo mật.\n*   **Cơ chế:** Hoạt động qua SSH mà không cần cài phần mềm điều khiển trên máy đích.\n\n**3. Tại sao phải dùng cả hai?**\nViệc kết hợp này tạo nên một chuỗi tự động hóa khép kín hoàn chỉnh:\n1.  **Tự động tạo hạ tầng:** Terraform khởi tạo máy ảo (ví dụ: Ubuntu).\n2.  **Cấu hình máy chủ:** Ansible nhận danh sách máy từ Terraform để thực hiện cấu hình bảo mật, cài đặt Docker Engine, Nginx...\n3.  **Triển khai ứng dụng:** Đóng gói và chạy ứng dụng trên hạ tầng đã được chuẩn bị sẵn sàng.\n\nNếu chỉ dùng một trong hai sẽ không đủ để xây dựng một quy trình DevOps hoàn chỉnh: Terraform không thể cấu hình chi tiết hệ điều hành sau khi tạo máy, còn Ansible thì khó quản lý vòng đời (tạo/xóa) tài nguyên phức tạp như Terraform.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "tại sao dùng cả Terraform và Ansible không dùng một cái"
+          },
+          "tool_call_id": "f641e993-92cb-4bfb-9166-12e4bb4997eb",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=2 | section=CHƯƠNG 1: MỞ ĐẦU > 1.1. Tính cấp thiết của đề tài | score=0.7059\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề tài: Tìm hiểu q"
+        }
+      ],
+      "steps_count": 1,
+      "tool_call_count": 1,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 30919.9,
+      "error": null
+    },
+    {
+      "id": "q25",
+      "category": "edge_case",
+      "question": "VM1 làm gì?",
+      "must_refuse": false,
+      "expected_points": [
+        "Máy ảo 1 là máy chủ ứng dụng, chạy Nginx và Docker Container chứa ứng dụng backend"
+      ],
+      "answer": "Để trả lời câu hỏi về \"VM1\", tôi cần tìm kiếm trong kho tài liệu nội bộ xem có thông tin nào liên quan đến VM1 hay không. Tôi sẽ sử dụng công cụ `search_documents` để tìm kiếm từ khóa \"VM1\".Dựa trên kết quả tìm kiếm trong tài liệu, **VM1** (Máy ảo 1) có chức năng và vai trò như sau:\n\n*   **Vai trò:** Là **Máy chủ ứng dụng**.\n*   **Nhiệm vụ chính:** Chạy hệ thống **Nginx** và các **Docker Container** chứa ứng dụng backend.\n*   **Môi trường thực hành:** VM1 là một phần của cụm 02 máy ảo Ubuntu 22.04 LTS chạy cục bộ trên Canonical Multipass, được sử dụng trong đề tài \"Tìm hiểu quy trình tự động hóa hạ tầng\".\n\nThông tin này được trích xuất từ tài liệu: `CDKTPM-PHUNG-VAN-DUY-23511705889.pdf` (Đề tài: Tìm hiểu quy trình tự động hóa hạ tầng).",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool_name": "search_documents",
+          "arguments": {
+            "query": "VM1"
+          },
+          "tool_call_id": "20c5b1b3-1084-44bd-a9a9-2aa6e9233d19",
+          "output_preview": "[1] doc_id=7 | file=CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | chunk=6 | section=CHƯƠNG 1: MỞ ĐẦU > 1.4. Phạm vi nghiên cứu > 1.4.1. Trong phạm vi | score=0.5007\n[CDKTPM-PHUNG-VAN-DUY-23511705889.pdf | Đề"
+        }
+      ],
+      "steps_count": 1,
+      "tool_call_count": 1,
+      "repeated_tool_calls": 0,
+      "hit_max_steps": false,
+      "latency_ms": 23461.0,
+      "error": null
+    }
+  ]
+}

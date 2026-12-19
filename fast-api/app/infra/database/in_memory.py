@@ -1,7 +1,7 @@
 from app.application.abstractions.document_repository import (
   AbstractDocumentRepository,
 )
-from app.domain.document import Document, DocumentSummary
+from app.domain.document import Document, DocumentChunkSlice, DocumentSummary
 
 
 class InMemoryDatabase:
@@ -23,6 +23,27 @@ class InMemoryDocumentRepository(AbstractDocumentRepository):
 
   def get_by_id(self, doc_id: int) -> Document | None:
     return self.db.documents.get(doc_id)
+
+  def get_chunk_slice(
+    self,
+    doc_id: int,
+    start_chunk: int = 0,
+    limit: int = 5,
+  ) -> DocumentChunkSlice | None:
+    document = self.db.documents.get(doc_id)
+    if document is None:
+      return None
+
+    safe_start = max(0, start_chunk)
+    safe_limit = max(0, limit)
+    selected_chunks = sorted(
+      (chunk for chunk in document.chunks if chunk.chunk_index >= safe_start),
+      key=lambda chunk: chunk.chunk_index,
+    )[:safe_limit]
+    return DocumentChunkSlice(
+      document=self._to_summary(document),
+      chunks=selected_chunks,
+    )
 
   def get_by_filename(self, filename: str) -> Document | None:
     target = filename.strip().lower()
@@ -48,19 +69,20 @@ class InMemoryDocumentRepository(AbstractDocumentRepository):
       reverse=True,
     )
     sliced = ordered[offset : offset + limit]
-    return [
-      DocumentSummary(
-        id=doc.id or 0,
-        filename=doc.filename,
-        content_type=doc.content_type,
-        size=doc.size,
-        version=doc.version,
-        total_chunks=doc.total_chunks,
-        created_at=doc.created_at,
-        updated_at=doc.updated_at,
-      )
-      for doc in sliced
-    ]
+    return [self._to_summary(doc) for doc in sliced]
+
+  @staticmethod
+  def _to_summary(doc: Document) -> DocumentSummary:
+    return DocumentSummary(
+      id=doc.id or 0,
+      filename=doc.filename,
+      content_type=doc.content_type,
+      size=doc.size,
+      version=doc.version,
+      total_chunks=doc.total_chunks,
+      created_at=doc.created_at,
+      updated_at=doc.updated_at,
+    )
 
   def count_all(self) -> int:
     return len(self.db.documents)

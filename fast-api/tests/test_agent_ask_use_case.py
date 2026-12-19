@@ -26,11 +26,22 @@ from app.application.use_cases.agent_ask_use_case import (
   AgentAskInput,
   AgentAskUseCase,
 )
+from app.application.use_cases.get_document_chunks_use_case import (
+  GetDocumentChunksUseCase,
+)
+from app.application.use_cases.list_documents_use_case import ListDocumentsUseCase
+from app.application.use_cases.search_documents_use_case import SearchDocumentsUseCase
 from app.domain.conversation import ChatMessage, Conversation
+from app.domain.document import ChunkMetadata, Document, DocumentChunk
 from app.domain.exceptions import NotFoundError
 from app.infra.agent_graph.constants import RouteKey
 from app.infra.agent_graph.edges import route_after_agent
 from app.infra.agent_graph.langgraph_runner import LangGraphAgentRunner
+from app.infra.agent_graph.tools import build_langgraph_tools
+from app.infra.database.in_memory import (
+  InMemoryDatabase,
+  InMemoryDocumentRepository,
+)
 from app.infra.dependencies import get_agent_ask_use_case
 from app.main import app
 
@@ -288,3 +299,78 @@ class AgentAskUseCaseTests(unittest.TestCase):
         ("assistant", "Terraform dùng để tạo hạ tầng."),
       ],
     )
+
+  def test_langgraph_tools_include_list_search_and_get_document_chunks(
+    self,
+  ) -> None:
+    doc_repo = InMemoryDocumentRepository(db=InMemoryDatabase())
+    doc_repo.save(
+      Document(
+        id=None,
+        filename="guide.pdf",
+        content_type="application/pdf",
+        size=100,
+        version=1,
+        content="chunk 0 chunk 1 chunk 2",
+        chunks=[
+          DocumentChunk(
+            chunk_index=index,
+            content=f"Noi dung chunk {index}",
+            content_hash=f"hash_{index}",
+            token_count=5,
+            metadata=ChunkMetadata(
+              doc_id=1,
+              filename="guide.pdf",
+              section=f"Muc {index}",
+            ),
+          )
+          for index in range(3)
+        ],
+      )
+    )
+    tools = {
+      tool_item.name: tool_item
+      for tool_item in build_langgraph_tools(
+        list_use_case=ListDocumentsUseCase(document_repository=doc_repo),
+        search_use_case=SearchDocumentsUseCase(
+          embedding_model=None,  # type: ignore[arg-type]
+          vector_store=None,  # type: ignore[arg-type]
+        ),
+        get_chunks_use_case=GetDocumentChunksUseCase(document_repository=doc_repo),
+      )
+    }
+
+    self.assertEqual(
+      set(tools.keys()),
+      {"list_documents", "search_documents", "get_document_chunks"},
+    )
+    list_output = tools["list_documents"].invoke({})
+    self.assertIn("doc_id=1: guide.pdf (version=1, total_chunks=3)", list_output)
+
+    first_slice = tools["get_document_chunks"].invoke(
+      {"doc_id": 1, "start_chunk": 0, "limit": 2}
+    )
+    self.assertIn(
+      "doc_id=1 | file=guide.pdf | version=1 | total_chunks=3 | showing=0..1 | next_start_chunk=2",
+      first_slice,
+    )
+    self.assertIn("[chunk=0] section=Muc 0\nNoi dung chunk 0", first_slice)
+    self.assertIn("[chunk=1] section=Muc 1\nNoi dung chunk 1", first_slice)
+    self.assertNotIn("[chunk=2]", first_slice)
+
+    last_slice = tools["get_document_chunks"].invoke(
+      {"doc_id": 1, "start_chunk": 2, "limit": 2}
+    )
+    self.assertIn(
+      "doc_id=1 | file=guide.pdf | version=1 | total_chunks=3 | showing=2..2 | đã đến cuối tài liệu",
+      last_slice,
+    )
+    self.assertIn("[chunk=2] section=Muc 2\nNoi dung chunk 2", last_slice)
+
+    empty_slice = tools["get_document_chunks"].invoke(
+      {"doc_id": 1, "start_chunk": 10, "limit": 2}
+    )
+    self.assertIn("Không có chunk nào trong khoảng [10..11].", empty_slice)
+
+    missing_output = tools["get_document_chunks"].invoke({"doc_id": 999})
+    self.assertIn("Lỗi khi lấy chunk tài liệu", missing_output)

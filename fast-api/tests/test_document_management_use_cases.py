@@ -1,4 +1,9 @@
+import re
 import unittest
+
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session
 
 from app.application.abstractions.vector_store import (
   AbstractVectorStore,
@@ -8,7 +13,10 @@ from app.application.use_cases.delete_document_use_case import (
   DeleteDocumentOutput,
   DeleteDocumentUseCase,
 )
-from app.application.use_cases.get_document_use_case import GetDocumentUseCase
+from app.application.use_cases.get_document_chunks_use_case import (
+  GetDocumentChunksInput,
+  GetDocumentChunksUseCase,
+)
 from app.application.use_cases.list_documents_use_case import (
   ListDocumentsInput,
   ListDocumentsOutput,
@@ -16,10 +24,16 @@ from app.application.use_cases.list_documents_use_case import (
 )
 from app.domain.document import ChunkMetadata, Document, DocumentChunk
 from app.domain.exceptions import BadRequestError, NotFoundError
+from app.infra.configs.postgres import Base
 from app.infra.database.in_memory import (
   InMemoryDatabase,
   InMemoryDocumentRepository,
 )
+from app.infra.database.models.document_chunk_model import DocumentChunkModel  # noqa: F401
+from app.infra.database.models.document_model import DocumentModel  # noqa: F401
+from app.infra.database.postgres_document_repository import PostgresDocumentRepository
+from app.infra.dependencies import get_get_document_chunks_use_case
+from app.main import app
 
 
 class FakeVectorStore(AbstractVectorStore):
@@ -112,21 +126,117 @@ class TestDocumentManagementUseCases(unittest.TestCase):
     with self.assertRaises(BadRequestError):
       list_use_case.execute(ListDocumentsInput(offset=-1))
 
-  def test_get_document_returns_document_or_raises_not_found(self) -> None:
+  def test_get_document_chunks_use_case_validates_and_slices(self) -> None:
     repo = InMemoryDocumentRepository(InMemoryDatabase())
-    seeded: Document = seed_document(repo, "guide.md", chunk_count=2)
+    seeded: Document = seed_document(repo, "guide.md", chunk_count=4)
     assert seeded.id is not None
-    get_use_case = GetDocumentUseCase(repo)
+    use_case = GetDocumentChunksUseCase(repo)
 
-    found: Document = get_use_case.execute(seeded.id)
-    self.assertEqual(found.filename, "guide.md")
-    self.assertEqual(len(found.chunks), 2)
+    chunk_slice = use_case.execute(
+      GetDocumentChunksInput(doc_id=seeded.id, start_chunk=1, limit=2)
+    )
+    self.assertEqual(chunk_slice.document.id, seeded.id)
+    self.assertEqual(chunk_slice.document.filename, "guide.md")
+    self.assertEqual(chunk_slice.document.total_chunks, 4)
+    self.assertEqual([c.chunk_index for c in chunk_slice.chunks], [1, 2])
 
     with self.assertRaises(NotFoundError):
-      get_use_case.execute(999)
+      use_case.execute(GetDocumentChunksInput(doc_id=999))
 
     with self.assertRaises(BadRequestError):
-      get_use_case.execute(0)
+      use_case.execute(GetDocumentChunksInput(doc_id=0))
+
+    with self.assertRaises(BadRequestError):
+      use_case.execute(GetDocumentChunksInput(doc_id=seeded.id, start_chunk=-1))
+
+    with self.assertRaises(BadRequestError):
+      use_case.execute(GetDocumentChunksInput(doc_id=seeded.id, limit=0))
+
+  def test_get_document_endpoint_returns_sliced_chunks(self) -> None:
+    repo = InMemoryDocumentRepository(InMemoryDatabase())
+    seeded: Document = seed_document(repo, "api-guide.md", chunk_count=5)
+    assert seeded.id is not None
+    app.dependency_overrides[get_get_document_chunks_use_case] = (
+      lambda: GetDocumentChunksUseCase(repo)
+    )
+    try:
+      with TestClient(app) as client:
+        response = client.get(
+          f"/documents/{seeded.id}",
+          params={"start_chunk": 2, "limit": 2},
+        )
+    finally:
+      app.dependency_overrides.clear()
+
+    self.assertEqual(response.status_code, 200)
+    payload = response.json()
+    self.assertEqual(payload["id"], seeded.id)
+    self.assertEqual(payload["filename"], "api-guide.md")
+    self.assertEqual(payload["total_chunks"], 5)
+    self.assertEqual([c["chunk_index"] for c in payload["chunks"]], [2, 3])
+
+  def test_postgres_repository_get_chunk_slice_queries_only_requested_chunks(
+    self,
+  ) -> None:
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(bind=engine)
+    executed_sql: list[str] = []
+
+    @event.listens_for(engine, "before_cursor_execute")
+    def _capture_sql(conn, cursor, statement, parameters, context, executemany):
+      executed_sql.append(statement)
+
+    try:
+      with Session(engine) as session:
+        repo = PostgresDocumentRepository(session)
+        saved = repo.save(
+          Document(
+            id=None,
+            filename="big-guide.pdf",
+            content_type="application/pdf",
+            size=500,
+            version=2,
+            content="FULL_DOCUMENT_BODY_SHOULD_NOT_BE_SELECTED",
+            chunks=[
+              DocumentChunk(
+                chunk_index=idx,
+                content=f"Chunk body {idx}",
+                content_hash=f"hash-{idx}",
+                token_count=10,
+                metadata=ChunkMetadata(
+                  doc_id=None,
+                  filename="big-guide.pdf",
+                  section=f"Section {idx}",
+                ),
+              )
+              for idx in range(5)
+            ],
+          )
+        )
+        repo.commit()
+        assert saved.id is not None
+
+        executed_sql.clear()
+        chunk_slice = repo.get_chunk_slice(saved.id, start_chunk=2, limit=2)
+
+        self.assertIsNotNone(chunk_slice)
+        assert chunk_slice is not None
+        self.assertEqual(chunk_slice.document.id, saved.id)
+        self.assertEqual(chunk_slice.document.filename, "big-guide.pdf")
+        self.assertEqual(chunk_slice.document.version, 2)
+        self.assertEqual(chunk_slice.document.total_chunks, 5)
+        self.assertEqual([c.chunk_index for c in chunk_slice.chunks], [2, 3])
+        self.assertEqual(chunk_slice.chunks[0].metadata.section, "Section 2")
+        self.assertTrue(
+          all(
+            re.search(r"\bdocuments\.content\b", sql) is None
+            for sql in executed_sql
+          ),
+          f"Unexpectedly selected documents.content in: {executed_sql}",
+        )
+        self.assertIsNone(repo.get_chunk_slice(999, start_chunk=0, limit=2))
+    finally:
+      engine.dispose()
 
   def test_delete_document_removes_from_repo_and_vector_store(self) -> None:
     repo = InMemoryDocumentRepository(InMemoryDatabase())

@@ -1,11 +1,20 @@
 from abc import ABC, abstractmethod
 
-from app.domain.document import Document, DocumentSummary
+from app.domain.document import Document, DocumentChunkSlice, DocumentSummary
 
 
 class AbstractDocumentRepository(ABC):
   @abstractmethod
   def get_by_id(self, doc_id: int) -> Document | None:
+    pass
+
+  @abstractmethod
+  def get_chunk_slice(
+    self,
+    doc_id: int,
+    start_chunk: int = 0,
+    limit: int = 5,
+  ) -> DocumentChunkSlice | None:
     pass
 
   @abstractmethod

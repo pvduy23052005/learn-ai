@@ -1,5 +1,9 @@
 from langchain_core.tools import BaseTool, tool
 
+from app.application.use_cases.get_document_chunks_use_case import (
+  GetDocumentChunksInput,
+  GetDocumentChunksUseCase,
+)
 from app.application.use_cases.list_documents_use_case import (
   ListDocumentsInput,
   ListDocumentsUseCase,
@@ -23,12 +27,14 @@ def _truncate_output(text: str) -> str:
 def build_langgraph_tools(
   list_use_case: ListDocumentsUseCase,
   search_use_case: SearchDocumentsUseCase,
+  get_chunks_use_case: GetDocumentChunksUseCase,
 ) -> list[BaseTool]:
 
   @tool
   def list_documents() -> str:
-    """Liệt kê danh sách các tài liệu hiện có trong hệ thống kèm doc_id và tên file.
-    Dùng khi người dùng hỏi hệ thống có những tài liệu nào hoặc cần xác định doc_id trước khi tìm kiếm.
+    """Liệt kê danh sách các tài liệu hiện có trong hệ thống kèm doc_id, tên file, version và total_chunks.
+    Dùng khi người dùng hỏi hệ thống có những tài liệu nào, xem kích thước tài liệu,
+    hoặc cần xác định doc_id trước khi tìm kiếm hay đọc chunk.
     """
     try:
       output = list_use_case.execute(ListDocumentsInput(limit=50, offset=0))
@@ -36,7 +42,8 @@ def build_langgraph_tools(
         return "Hiện chưa có tài liệu nào trong hệ thống."
       return _truncate_output(
         "\n".join(
-          f"- doc_id={doc.id}: {doc.filename} (version={doc.version})"
+          f"- doc_id={doc.id}: {doc.filename} "
+          f"(version={doc.version}, total_chunks={doc.total_chunks})"
           for doc in output.documents
         )
       )
@@ -55,7 +62,7 @@ def build_langgraph_tools(
 
     Args:
       query: Câu truy vấn tìm kiếm đầy đủ từ khóa.
-      doc_id: ID của tài liệu nếu chỉ muốn tìm trong 1 file.
+      doc_id: ID số nguyên của tài liệu (KHÔNG truyền tên file). Nếu chưa biết doc_id, gọi `list_documents` trước hoặc bỏ trống.
       limit: Số đoạn kết quả tối đa (1-10, mặc định 5).
     """
     try:
@@ -71,11 +78,65 @@ def build_langgraph_tools(
         return "Không tìm thấy đoạn tài liệu nào khớp với truy vấn."
       joined = "\n\n---\n\n".join(
         f"[{idx}] doc_id={item.doc_id} | file={item.filename} | "
-        f"section={item.section or 'N/A'} | score={item.score:.4f}\n{item.content}"
+        f"chunk={item.chunk_index} | section={item.section or 'N/A'} | "
+        f"score={item.score:.4f}\n{item.content}"
         for idx, item in enumerate(output.results, start=1)
       )
       return _truncate_output(joined)
     except Exception as e:  # noqa: BLE001
       return f"Lỗi khi tìm kiếm tài liệu: {e}"
 
-  return [list_documents, search_documents]
+  @tool
+  def get_document_chunks(
+    doc_id: int,
+    start_chunk: int = 0,
+    limit: int = 5,
+  ) -> str:
+    """Đọc tuần tự một lát cắt các đoạn (chunk) của tài liệu theo doc_id.
+    Dùng khi cần đọc tiếp các chunk liền kề sau khi tìm kiếm bằng `search_documents`,
+    hoặc đọc từng phần để tóm tắt tài liệu.
+    KHÔNG dùng thay cho `search_documents` khi chỉ cần tra cứu một ý cụ thể.
+
+    Args:
+      doc_id: ID số nguyên của tài liệu cần đọc (KHÔNG truyền tên file; nếu chưa biết hãy gọi `list_documents` trước).
+      start_chunk: Vị trí chunk bắt đầu đọc (từ 0, mặc định 0).
+      limit: Số chunk tối đa trả về mỗi lần (1-10, mặc định 5).
+    """
+    try:
+      safe_start = max(0, start_chunk)
+      safe_limit = max(1, min(limit, 10))
+      chunk_slice = get_chunks_use_case.execute(
+        GetDocumentChunksInput(
+          doc_id=doc_id,
+          start_chunk=safe_start,
+          limit=safe_limit,
+        )
+      )
+      doc = chunk_slice.document
+      header = (
+        f"doc_id={doc.id} | file={doc.filename} | "
+        f"version={doc.version} | total_chunks={doc.total_chunks}"
+      )
+      if not chunk_slice.chunks:
+        return (
+          f"{header}\nKhông có chunk nào trong khoảng "
+          f"[{safe_start}..{safe_start + safe_limit - 1}]."
+        )
+
+      first_idx = chunk_slice.chunks[0].chunk_index
+      last_idx = chunk_slice.chunks[-1].chunk_index
+      progress = (
+        f"showing={first_idx}..{last_idx} | next_start_chunk={last_idx + 1}"
+        if last_idx + 1 < doc.total_chunks
+        else f"showing={first_idx}..{last_idx} | đã đến cuối tài liệu"
+      )
+      body = "\n\n---\n\n".join(
+        f"[chunk={chunk.chunk_index}] section={chunk.metadata.section or 'N/A'}\n"
+        f"{chunk.content}"
+        for chunk in chunk_slice.chunks
+      )
+      return _truncate_output(f"{header} | {progress}\n\n{body}")
+    except Exception as e:  # noqa: BLE001
+      return f"Lỗi khi lấy chunk tài liệu: {e}"
+
+  return [list_documents, search_documents, get_document_chunks]

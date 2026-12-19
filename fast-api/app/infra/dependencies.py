@@ -25,7 +25,9 @@ from app.application.use_cases.delete_document_use_case import (
 from app.application.use_cases.extract_clean_use_case import (
   ExtractAndCleanUseCase,
 )
-from app.application.use_cases.get_document_use_case import GetDocumentUseCase
+from app.application.use_cases.get_document_chunks_use_case import (
+  GetDocumentChunksUseCase,
+)
 from app.application.use_cases.list_documents_use_case import (
   ListDocumentsUseCase,
 )
@@ -194,10 +196,10 @@ def get_list_documents_use_case(
   )
 
 
-def get_get_document_use_case(
+def get_get_document_chunks_use_case(
   session: Annotated[Session, Depends(get_db_session)],
-) -> GetDocumentUseCase:
-  return GetDocumentUseCase(
+) -> GetDocumentChunksUseCase:
+  return GetDocumentChunksUseCase(
     document_repository=PostgresDocumentRepository(session=session),
   )
 
@@ -235,12 +237,13 @@ def _get_langgraph_chat_model() -> BaseChatModel:
 def get_agent_ask_use_case(
   session: Annotated[Session, Depends(get_db_session)],
 ) -> AgentAskUseCase:
-  list_use_case = ListDocumentsUseCase(
-    document_repository=PostgresDocumentRepository(session=session),
-  )
+  document_repository = PostgresDocumentRepository(session=session)
   tools = build_langgraph_tools(
-    list_use_case=list_use_case,
+    list_use_case=ListDocumentsUseCase(document_repository=document_repository),
     search_use_case=get_search_documents_use_case(),
+    get_chunks_use_case=GetDocumentChunksUseCase(
+      document_repository=document_repository
+    ),
   )
   runner = LangGraphAgentRunner(
     llm=_get_langgraph_chat_model(),
